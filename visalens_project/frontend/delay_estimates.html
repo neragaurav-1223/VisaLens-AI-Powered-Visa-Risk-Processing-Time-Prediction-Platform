@@ -1,0 +1,493 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+
+    <script>
+        function checkAuth() {
+            try {
+                const isLoggedIn = !!localStorage.getItem('visalens_token');
+                if (!isLoggedIn) {
+                    const currentPage = window.location.pathname.split('/').pop() || 'home.html';
+                    window.location.href = 'login.html?redirect=' + encodeURIComponent(currentPage);
+                }
+            } catch (e) {
+                console.warn("Auth check failed", e);
+            }
+        }
+        checkAuth();
+    </script>
+
+
+    
+
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>VisaLens | Delay Estimates</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="assets/js/tailwind-config.js"></script>
+<style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid #E2E8F0;
+        }
+        .stage-active {
+            box-shadow: 0 0 0 2px #0F172A;
+        }
+        .timeline-gradient {
+            background: linear-gradient(90deg, #10b981 0%, #f59e0b 50%, #ef4444 100%);
+        }
+    </style>
+<script src="assets/js/app.js"></script>
+</head>
+<body class="bg-surface font-body-md text-on-surface">
+<!-- Shared sidebar (rendered by assets/js/layout.js so every page matches) -->
+<div id="visalensSidebar"></div>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 pt-16 md:pt-0 min-h-screen" id="mainContent">
+<div class="max-w-container-max mx-auto p-lg">
+<!-- Header Section -->
+<section class="mb-lg">
+<div class="flex justify-between items-start mb-md">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-xs">Delay Estimates</h2>
+<p class="text-on-surface-variant max-w-2xl font-body-md">Processing timeline intelligence for the current application, including expected turnaround windows, delay drivers, bottlenecks, and scenario-based estimates.</p>
+</div>
+<div class="flex gap-sm">
+<button class="bg-surface border border-outline-variant px-md py-sm rounded font-bold text-on-surface flex items-center gap-xs hover:bg-surface-container-low transition-colors" onclick="alert('Recalculating delay estimates...')">
+<span class="material-symbols-outlined text-[18px]">refresh</span> Recalculate
+                        </button>
+<button class="bg-primary text-white px-md py-sm rounded font-bold flex items-center gap-xs hover:opacity-90 transition-opacity" onclick="alert('Downloading timeline archive...')">
+<span class="material-symbols-outlined text-[18px]">download</span> Download Timeline
+                        </button>
+</div>
+</div>
+<!-- Case Strip -->
+<div class="bg-surface-container-low rounded p-md border border-outline-variant/30 flex flex-wrap items-center justify-between gap-md">
+<div class="flex gap-lg">
+<div>
+<p class="text-[10px] font-label-caps text-on-surface-variant">APPLICATION ID</p>
+<p class="font-data-mono text-on-surface">VL-9821-X</p>
+</div>
+<div>
+<p class="text-[10px] font-label-caps text-on-surface-variant">APPLICANT</p>
+<p class="font-body-md font-semibold text-on-surface">John David</p>
+</div>
+<div>
+<p class="text-[10px] font-label-caps text-on-surface-variant">DESTINATION</p>
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-[14px]">flag</span>
+<span class="font-body-md font-semibold text-on-surface">Canada</span>
+</div>
+</div>
+<div>
+<p class="text-[10px] font-label-caps text-on-surface-variant">VISA TYPE</p>
+<p class="font-body-md text-on-surface">Tourist Visa</p>
+</div>
+</div>
+<div class="flex gap-md">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed px-sm py-xs rounded text-[12px] font-bold">Readiness: Moderate</span>
+<span class="bg-error-container text-on-error-container px-sm py-xs rounded text-[12px] font-bold">Risk Level: High</span>
+</div>
+</div>
+</section>
+<!-- Grid Layout -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Section 1: Hero Forecast -->
+<div class="col-span-12 lg:col-span-8 bg-surface-container-lowest rounded-lg border border-outline-variant p-lg shadow-sm">
+<div class="flex items-center justify-between mb-lg">
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Current Processing Forecast</h3>
+<p class="text-body-sm text-on-surface-variant">Based on historical data and real-time embassy signals.</p>
+</div>
+<div class="text-right">
+<div class="text-[48px] font-bold text-primary leading-tight">18–28 Days</div>
+<span class="bg-amber-100 text-amber-800 px-sm py-xs rounded text-xs font-bold uppercase tracking-wider">Moderate Delay</span>
+</div>
+</div>
+<!-- Horizontal Timeline Band -->
+<div class="relative mt-xl mb-lg">
+<div class="h-3 w-full bg-surface-container rounded-full overflow-hidden flex">
+<div class="h-full w-1/5 bg-secondary-container border-r border-white/20"></div>
+<div class="h-full w-1/5 bg-primary-container border-r border-white/20"></div>
+<div class="h-full w-1/5 bg-tertiary-fixed border-r border-white/20"></div>
+<div class="h-full w-1/5 bg-error-container border-r border-white/20"></div>
+<div class="h-full w-1/5 bg-outline-variant"></div>
+</div>
+<!-- Expected Window Overlay -->
+<div class="absolute top-1/2 -translate-y-1/2 left-[40%] w-[25%] h-6 border-x-2 border-primary bg-primary/5 flex items-center justify-center">
+<span class="text-[10px] font-bold text-primary bg-white px-xs shadow-sm">EXPECTED WINDOW</span>
+</div>
+<!-- Labels -->
+<div class="flex justify-between mt-sm text-[11px] font-label-caps text-on-surface-variant uppercase">
+<span class="">Intake</span>
+<span class="">Review</span>
+<span class="">Verification</span>
+<span class="">Assessment</span>
+<span class="">Decision</span>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-md pt-lg border-t border-outline-variant/30">
+<div class="flex flex-col">
+<span class="text-xs text-on-surface-variant font-label-caps">FORECAST CONFIDENCE</span>
+<div class="flex items-center gap-xs mt-xs">
+<span class="material-symbols-outlined text-amber-500" style="font-variation-settings: &quot;FILL&quot; 1;">analytics</span>
+<span class="font-bold text-on-surface">Medium (74%)</span>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="text-xs text-on-surface-variant font-label-caps">EST. START OF REVIEW</span>
+<div class="flex items-center gap-xs mt-xs">
+<span class="material-symbols-outlined text-primary">event</span>
+<span class="font-bold text-on-surface">14 Jul 2026</span>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="text-xs text-on-surface-variant font-label-caps">FINAL DECISION WINDOW</span>
+<div class="flex items-center gap-xs mt-xs">
+<span class="material-symbols-outlined text-primary">calendar_month</span>
+<span class="font-bold text-on-surface">27 Jul - 06 Aug</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 5: Readiness Impact -->
+<div class="col-span-12 lg:col-span-4 bg-primary text-white rounded-lg p-lg flex flex-col justify-between overflow-hidden relative">
+
+<div class="relative z-10">
+<h3 class="font-headline-md text-headline-md mb-xs">Readiness Impact</h3>
+<p class="text-on-primary-container text-body-sm mb-lg">How submission quality affects timing.</p>
+<div class="flex items-baseline gap-sm mb-md">
+<span class="text-[56px] font-bold">68</span>
+<span class="text-xl opacity-60">/ 100</span>
+</div>
+<div class="space-y-md">
+<div class="flex justify-between items-center text-sm">
+<span class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-[16px]">info</span> Missing Salary Slips
+                                </span>
+<span class="font-data-mono text-amber-300">+2-4d</span>
+</div>
+<div class="flex justify-between items-center text-sm">
+<span class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-[16px]">info</span> Sponsor Proof Pending
+                                </span>
+<span class="font-data-mono text-amber-300">+1-3d</span>
+</div>
+</div>
+</div>
+<div class="relative z-10 mt-xl p-md bg-white/10 rounded backdrop-blur">
+<p class="text-xs uppercase font-label-caps tracking-widest text-on-primary-container mb-xs">Est. Additional Delay</p>
+<p class="text-2xl font-bold">+6 to +9 days</p>
+</div>
+</div>
+<!-- Section 2: Processing Stage Breakdown -->
+<div class="col-span-12">
+<h4 class="font-label-caps text-on-surface-variant mb-md uppercase tracking-widest">Processing Stage Breakdown</h4>
+<div class="grid grid-cols-1 md:grid-cols-5 gap-md">
+<div class="bg-white border border-outline-variant p-md rounded hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-sm">
+<span class="w-8 h-8 rounded bg-surface-container flex items-center justify-center material-symbols-outlined text-primary text-[18px]">move_to_inbox</span>
+<span class="text-[10px] font-data-mono text-on-surface-variant">2-3d</span>
+</div>
+<p class="font-bold text-on-surface text-sm">Intake</p>
+<p class="text-xs text-on-surface-variant mt-xs">Initial screening and digitizing of physical documents.</p>
+</div>
+<div class="bg-white border-2 border-primary p-md rounded shadow-md relative">
+<div class="absolute -top-2 right-2 bg-primary text-white text-[10px] px-xs font-bold">BOTTLENECK</div>
+<div class="flex justify-between items-start mb-sm">
+<span class="w-8 h-8 rounded bg-primary text-white flex items-center justify-center material-symbols-outlined text-[18px]">verified</span>
+<span class="text-[10px] font-data-mono text-primary font-bold">5-7d</span>
+</div>
+<p class="font-bold text-on-surface text-sm">Verification</p>
+<p class="text-xs text-on-surface-variant mt-xs">Authentication of core identification papers.</p>
+</div>
+<div class="bg-white border border-outline-variant p-md rounded hover:shadow-md transition-shadow" style="transform: translateY(0px);">
+<div class="flex justify-between items-start mb-sm">
+<span class="w-8 h-8 rounded bg-surface-container flex items-center justify-center material-symbols-outlined text-primary text-[18px]">account_balance_wallet</span>
+<span class="text-[10px] font-data-mono text-on-surface-variant">4-6d</span>
+</div>
+<p class="font-bold text-on-surface text-sm">Finance Review</p>
+<p class="text-xs text-on-surface-variant mt-xs">Sponsor vetting and asset liquidity confirmation.</p>
+</div>
+<div class="bg-white border border-outline-variant p-md rounded hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-sm">
+<span class="w-8 h-8 rounded bg-surface-container flex items-center justify-center material-symbols-outlined text-primary text-[18px]">flight_takeoff</span>
+<span class="text-[10px] font-data-mono text-on-surface-variant">3-5d</span>
+</div>
+<p class="font-bold text-on-surface text-sm">Travel History</p>
+<p class="text-xs text-on-surface-variant mt-xs">Analysis of previous refusals and entries.</p>
+</div>
+<div class="bg-white border border-outline-variant p-md rounded hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-sm">
+<span class="w-8 h-8 rounded bg-surface-container flex items-center justify-center material-symbols-outlined text-primary text-[18px]">gavel</span>
+<span class="text-[10px] font-data-mono text-on-surface-variant">4-7d</span>
+</div>
+<p class="font-bold text-on-surface text-sm">Final Decision</p>
+<p class="text-xs text-on-surface-variant mt-xs">Officer assessment and passport branding.</p>
+</div>
+</div>
+</div>
+<!-- Section 3 & 7: Delay Drivers & Bottleneck Watchlist -->
+<div class="col-span-12 lg:col-span-8 space-y-lg">
+<div class="bg-surface-container-low rounded-lg p-lg border border-outline-variant/30">
+<h4 class="font-headline-md text-headline-md text-on-surface mb-lg">Strategic Delay Drivers</h4>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<div class="bg-white p-md rounded border-l-4 border-error">
+<div class="flex justify-between mb-xs">
+<span class="font-bold text-on-surface">Destination Complexity</span>
+<span class="text-error font-bold text-xs">HIGH IMPACT</span>
+</div>
+<p class="text-xs text-on-surface-variant">Canada's current biometric verification queue is operating at 120% capacity.</p>
+</div>
+<div class="bg-white p-md rounded border-l-4 border-amber-500">
+<div class="flex justify-between mb-xs">
+<span class="font-bold text-on-surface">Missing Salary Slips</span>
+<span class="text-amber-600 font-bold text-xs">MEDIUM IMPACT</span>
+</div>
+<p class="text-xs text-on-surface-variant">Requires manual secondary verification of bank statement entries.</p>
+</div>
+<div class="bg-white p-md rounded border-l-4 border-amber-500">
+<div class="flex justify-between mb-xs">
+<span class="font-bold text-on-surface">Previous Refusal</span>
+<span class="text-amber-600 font-bold text-xs">MEDIUM IMPACT</span>
+</div>
+<p class="text-xs text-on-surface-variant">Triggered extended travel history review protocol (TRP-7).</p>
+</div>
+<div class="bg-white p-md rounded border-l-4 border-blue-500">
+<div class="flex justify-between mb-xs">
+<span class="font-bold text-on-surface">Peak Season</span>
+<span class="text-blue-600 font-bold text-xs">LOW IMPACT</span>
+</div>
+<p class="text-xs text-on-surface-variant">Standard summer surge, currently mitigated by extra consular staff.</p>
+</div>
+</div>
+</div>
+<!-- Section 8: Optimization -->
+<div class="bg-white rounded-lg p-lg border border-outline-variant shadow-sm" style="transform: translateY(0px);">
+<h4 class="font-headline-md text-headline-md text-on-surface mb-lg">Timeline Optimization</h4>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<div class="flex gap-md items-start p-sm hover:bg-surface-container-low rounded cursor-pointer transition-colors border border-transparent hover:border-outline-variant" onclick="alert('Redirecting to Document upload...')">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-secondary-container">upload_file</span>
+</div>
+<div>
+<p class="font-bold text-sm">Upload salary slips (Last 6 Months)</p>
+<p class="text-xs text-on-surface-variant">Can reduce review time by approx. 3 days.</p>
+</div>
+</div>
+<div class="flex gap-md items-start p-sm hover:bg-surface-container-low rounded cursor-pointer transition-colors border border-transparent hover:border-outline-variant" onclick="alert('Redirecting to Sponsor upload...')">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-secondary-container">assignment_ind</span>
+</div>
+<div>
+<p class="font-bold text-sm">Add Sponsor Proof</p>
+<p class="text-xs text-on-surface-variant">Removes need for secondary financial audit.</p>
+</div>
+</div>
+<div class="flex gap-md items-start p-sm hover:bg-surface-container-low rounded cursor-pointer transition-colors border border-transparent hover:border-outline-variant" onclick="alert('Redirecting to Cover Letter tool...')">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary">edit_note</span>
+</div>
+<div>
+<p class="font-bold text-sm">Provide Strong Cover Letter</p>
+<p class="text-xs text-on-surface-variant">Clarifies intent, preventing clarification requests.</p>
+</div>
+</div>
+<div class="flex gap-md items-start p-sm hover:bg-surface-container-low rounded cursor-pointer transition-colors border border-transparent hover:border-outline-variant" onclick="window.location.href='explorer.html'">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary">public</span>
+</div>
+<div>
+<p class="font-bold text-sm">Consider Singapore (Alternative)</p>
+<p class="text-xs text-on-surface-variant">10-16 day turnaround for similar profiles.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 4: Delay Scenarios -->
+<div class="col-span-12 lg:col-span-4 space-y-lg">
+<h4 class="font-label-caps text-on-surface-variant uppercase tracking-widest">Scenario Analysis</h4>
+<!-- Best Case -->
+<div class="bg-white border border-outline-variant rounded-lg p-md hover:border-secondary transition-colors">
+<div class="flex justify-between items-center mb-sm">
+<span class="font-bold text-secondary">Best Case</span>
+<span class="text-[10px] font-bold px-sm py-xs rounded bg-surface-container-high text-on-surface-variant">25% Probability</span>
+</div>
+<p class="text-2xl font-bold text-on-surface mb-xs">14–18 Days</p>
+<p class="text-xs text-on-surface-variant">Requires immediate document resolution and zero backlog at embassy.</p>
+</div>
+<!-- Expected Case -->
+<div class="bg-surface-container-high border-2 border-primary rounded-lg p-md shadow-lg relative overflow-hidden">
+<div class="absolute -right-4 -top-4 w-16 h-16 bg-primary/10 rounded-full blur-xl"></div>
+<div class="flex justify-between items-center mb-sm relative z-10">
+<span class="font-bold text-primary">Expected Case</span>
+<span class="text-[10px] font-bold px-sm py-xs rounded bg-primary text-white">60% Probability</span>
+</div>
+<p class="text-3xl font-bold text-on-surface mb-xs relative z-10">18–28 Days</p>
+<p class="text-xs text-on-surface-variant relative z-10">Based on current applicant readiness and destination trends.</p>
+</div>
+<!-- Delayed Case -->
+<div class="bg-white border border-outline-variant rounded-lg p-md hover:border-error transition-colors">
+<div class="flex justify-between items-center mb-sm">
+<span class="font-bold text-error">Delayed Case</span>
+<span class="text-[10px] font-bold px-sm py-xs rounded bg-surface-container-high text-on-surface-variant">15% Probability</span>
+</div>
+<p class="text-2xl font-bold text-on-surface mb-xs">30–40 Days</p>
+<p class="text-xs text-on-surface-variant">Possible if clarification requests (RFE) are issued for financials.</p>
+</div>
+<!-- Section 6: Destination Comparison Sidebar -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-lg">
+<h4 class="font-bold text-on-surface mb-md">Global Benchmark</h4>
+<div class="space-y-md">
+<div class="flex justify-between items-center pb-sm border-b border-outline-variant/10">
+<div>
+<p class="text-sm font-bold">UAE</p>
+<p class="text-[10px] text-on-surface-variant">Low Sensitivity</p>
+</div>
+<span class="font-data-mono text-secondary">7-12d</span>
+</div>
+<div class="flex justify-between items-center pb-sm border-b border-outline-variant/10">
+<div>
+<p class="text-sm font-bold">Thailand</p>
+<p class="text-[10px] text-on-surface-variant">Streamlined</p>
+</div>
+<span class="font-data-mono text-secondary">6-10d</span>
+</div>
+<div class="flex justify-between items-center pb-sm border-b border-outline-variant/10">
+<div>
+<p class="text-sm font-bold">Singapore</p>
+<p class="text-[10px] text-on-surface-variant">High Precision</p>
+</div>
+<span class="font-data-mono text-on-surface">10-16d</span>
+</div>
+<div class="flex justify-between items-center">
+<div>
+<p class="text-sm font-bold">Malaysia</p>
+<p class="text-[10px] text-on-surface-variant">Normal</p>
+</div>
+<span class="font-data-mono text-on-surface">8-14d</span>
+</div>
+</div>
+<button class="w-full mt-lg text-primary text-sm font-bold border border-primary py-sm rounded hover:bg-primary hover:text-white transition-all" onclick="window.location.href='explorer.html'">
+                            Compare Countries
+                        </button>
+</div>
+</div>
+<!-- Section 9: Forecast Notes -->
+<div class="col-span-12 mt-lg p-lg bg-surface-container-lowest border border-outline-variant/30 rounded flex justify-between items-center">
+<div class="flex items-center gap-md">
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">info</span>
+<span class="font-bold text-sm">Forecast Confidence: Medium</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<span class="text-sm text-on-surface-variant">Last Recalculated: 09 Jul 2026, 14:32 GMT</span>
+</div>
+<p class="text-[10px] italic text-on-surface-variant max-w-sm text-right">
+                        Disclaimer: Estimates are based on proprietary intelligence and historical trends. Final timelines vary strictly by official embassy procedures.
+                    </p>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="ml-64 w-[calc(100%-16rem)] py-md border-t border-outline-variant/10 bg-surface flex justify-between items-center px-lg">
+<p class="text-body-sm text-on-surface-variant">© 2026 VisaLens. All rights reserved.</p>
+<div class="flex gap-lg">
+<a class="text-body-sm text-outline hover:text-on-surface transition-colors" href="#">Legal</a>
+<a class="text-body-sm text-outline hover:text-on-surface transition-colors" href="#">Privacy Policy</a>
+<a class="text-body-sm text-outline hover:text-on-surface transition-colors" href="#">Compliance</a>
+</div>
+</footer>
+<script>
+        // Simple Micro-interaction: Hover effects for stage cards
+        document.querySelectorAll('.bg-white.border').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-2px)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0px)';
+            });
+        });
+    </script>
+    <script>
+        function renderDelay(record) {
+            const a = record.data.analysis || {};
+            const d = a.delay_estimate || {};
+            const reasons = (d.reasons || []).map(r =>
+                `<div class="flex items-start gap-sm p-md bg-surface-container-low rounded border border-outline-variant mb-sm">
+                    <span class="material-symbols-outlined text-on-tertiary-container">info</span>
+                    <span class="text-body-sm">${r}</span>
+                </div>`).join('') || '<p class="text-body-sm text-on-surface-variant">No unusual delay factors identified.</p>';
+
+            document.getElementById('mainContent').innerHTML = `
+                <div class="max-w-container-max mx-auto px-lg py-xl">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-md mb-xl">
+                        <div>
+                            <h2 class="font-headline-lg text-headline-lg text-primary mb-xs">Processing Delay Estimate</h2>
+                            <p class="text-on-surface-variant">${record.destination_country || '-'} &middot; ${record.visa_type || '-'} &middot; ${record.full_name || ''}</p>
+                        </div>
+                        <div class="flex gap-sm">
+                            <button class="bg-white border border-outline-variant px-md py-sm rounded font-semibold text-body-sm" onclick="window.location.href='analysis_result.html?id=${record.id}'">Back to Report</button>
+                            <button class="bg-white border border-outline-variant px-md py-sm rounded font-semibold text-body-sm" onclick="window.location.href='documents.html?id=${record.id}'">Documents</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-lg mb-xl">
+                        <div class="bg-white border border-outline-variant rounded p-lg text-center">
+                            <p class="text-label-caps text-on-surface-variant mb-sm">ESTIMATED RANGE</p>
+                            <h3 class="font-display-lg text-display-lg text-primary">${d.estimated_min_days ?? '-'}–${d.estimated_max_days ?? '-'}</h3>
+                            <p class="text-on-surface-variant">days</p>
+                        </div>
+                        <div class="bg-white border border-outline-variant rounded p-lg text-center">
+                            <p class="text-label-caps text-on-surface-variant mb-sm">HISTORICAL AVERAGE</p>
+                            <h3 class="font-display-lg text-display-lg">${d.base_avg_days ?? '-'}</h3>
+                            <p class="text-on-surface-variant">days (baseline for this route)</p>
+                        </div>
+                        <div class="bg-white border border-outline-variant rounded p-lg text-center">
+                            <p class="text-label-caps text-on-surface-variant mb-sm">SEASON</p>
+                            <h3 class="font-headline-md text-headline-md ${d.is_peak_season ? 'text-error' : 'text-secondary'}">${d.is_peak_season ? 'Peak Season' : 'Standard Season'}</h3>
+                            <p class="text-on-surface-variant">based on selected travel month</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border border-outline-variant rounded p-lg">
+                        <h4 class="text-label-caps text-on-surface-variant mb-md">FACTORS AFFECTING YOUR TIMELINE</h4>
+                        ${reasons}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadDelay() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id') || VisaLensForm.getCurrentApplicationId();
+            if (!VisaLensAPI.isLoggedIn()) {
+                window.location.href = 'login.html?redirect=delay_estimates.html';
+                return;
+            }
+            if (!id) {
+                document.getElementById('mainContent').innerHTML = `
+                    <div class="max-w-xl mx-auto mt-xl bg-white border border-outline-variant rounded p-xl text-center">
+                        <h2 class="font-headline-md text-headline-md mb-md">No application selected</h2>
+                        <p class="text-on-surface-variant mb-lg">Run an analysis first to see a personalised delay estimate.</p>
+                        <button class="bg-primary text-on-primary px-lg py-md rounded font-bold" onclick="window.location.href='form.html'">Start Assessment</button>
+                    </div>`;
+                return;
+            }
+            try {
+                const record = await VisaLensAPI.getApplication(id);
+                renderDelay(record);
+            } catch (err) {
+                document.getElementById('mainContent').innerHTML = `<div class="p-lg bg-error-container text-on-error-container rounded m-lg">Could not load delay estimate: ${err.message}</div>`;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadDelay);
+    </script>
+<script src="assets/js/layout.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => VisaLensLayout.mount('delay'));</script>
+</body></html>

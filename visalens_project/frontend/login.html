@@ -1,0 +1,171 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>VisaLens | Sign In</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script crossorigin="anonymous" src="https://kit.fontawesome.com/d00b1a096c.js"></script>
+<script src="assets/js/tailwind-config.js"></script>
+<script>
+        /* This page keeps its own dark hero background + amber accent button
+           on top of the shared design tokens, since the sign-in screen is
+           intentionally darker than the rest of the app. */
+        tailwind.config.theme.extend.colors.background = "#0f172a";
+        tailwind.config.theme.extend.colors.primary = "#d97706";
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+
+    <script>
+        let authMode = 'login'; // 'login' | 'register'
+
+        function toggleAuthMode(mode) {
+            authMode = mode;
+            const nameField = document.getElementById('nameFieldWrap');
+            const title = document.getElementById('authTitle');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const toggleText = document.getElementById('authToggleText');
+            const errorBox = document.getElementById('authError');
+            if (errorBox) errorBox.classList.add('hidden');
+
+            if (mode === 'register') {
+                nameField.classList.remove('hidden');
+                title.innerText = 'Create your account';
+                submitBtn.innerText = 'Sign up now';
+                toggleText.innerHTML = 'Already have an account? <a href="#" onclick="toggleAuthMode(\'login\'); return false;" class="underline hover:text-primary">Sign in</a>';
+            } else {
+                nameField.classList.add('hidden');
+                title.innerText = 'Sign in';
+                submitBtn.innerText = 'Sign in now';
+                toggleText.innerHTML = 'Not a user? <a href="#" onclick="toggleAuthMode(\'register\'); return false;" class="underline hover:text-primary">Sign up</a>';
+            }
+        }
+
+        function showAuthError(message) {
+            const errorBox = document.getElementById('authError');
+            if (errorBox) {
+                errorBox.innerText = message;
+                errorBox.classList.remove('hidden');
+            } else {
+                alert(message);
+            }
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const name = document.getElementById('name') ? document.getElementById('name').value.trim() : '';
+
+            if (!email || !password) {
+                showAuthError('Please enter both email and password.');
+                return false;
+            }
+            if (authMode === 'register' && !name) {
+                showAuthError('Please enter your full name.');
+                return false;
+            }
+
+            const originalText = submitBtn.innerText;
+            submitBtn.innerText = 'Please wait...';
+            submitBtn.disabled = true;
+
+            try {
+                if (authMode === 'register') {
+                    await VisaLensAPI.register(name, email, password);
+                } else {
+                    await VisaLensAPI.login(email, password);
+                }
+                const urlParams = new URLSearchParams(window.location.search);
+                const next = urlParams.get('redirect') || 'home.html';
+                window.location.href = next;
+            } catch (err) {
+                showAuthError(err.message || 'Something went wrong. Please try again.');
+                submitBtn.innerText = originalText;
+                submitBtn.disabled = false;
+            }
+            return false;
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('reason') === 'session_expired') {
+                showAuthError('Your session has expired. Please sign in again.');
+            }
+        });
+    </script>
+    
+<script src="assets/js/app.js"></script>
+</head>
+<body class="bg-background text-white min-h-screen flex flex-col font-body-md text-body-md m-0 p-0">
+<main class="flex-grow flex flex-col md:flex-row w-full min-h-screen relative overflow-hidden">
+<!-- Left Side (Content) -->
+<div class="relative w-full md:w-1/2 min-h-[50vh] md:min-h-screen flex flex-col justify-center p-md md:p-xl lg:p-[64px]">
+<img alt="Background" class="absolute inset-0 w-full h-full object-cover z-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7SWA1d0CtnPMHc8VkjqQ167uLPV6NKzZebQBwBAX15C_9s_hZ0dvmBpPb5fX0_AHTnOoOflU5FIYNOCEK0WdQr98WuNo-KKRSviNg13ADlDnsOaQk7wyKGlvWBJNLSypV_fHTQYRDBu2dFMtD6qmVWzJLthXJU-0b3JxSOwCWNFqhaAaBbc4IcXVssLvDii3r5bBAbzryl7CHiCJRrhEf3Fvci7damwxTSSUS7ZmaNQ-eRqqJ7yJEBfoe7umIq32MjQXaNQ7IamI">
+<div class="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent z-0"></div>
+<div class="relative z-10 max-w-lg mt-auto md:mt-0">
+<h1 class="font-display-lg text-display-lg text-white mb-md md:mb-lg drop-shadow-md cursor-pointer" onclick="window.location.href='index.html'">VisaLens</h1>
+<h2 class="font-display-lg text-display-lg text-white mb-md md:mb-lg drop-shadow-md">Welcome Back!<br></h2>
+<p class="text-white/90 font-body-lg text-body-lg mb-xl md:mb-[64px] drop-shadow-sm">It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.</p>
+</div>
+<div class="relative z-10 flex gap-md mt-auto md:absolute md:bottom-xl lg:bottom-[64px]">
+<a class="text-white hover:text-primary transition-colors" href="#"><i class="fab fa-facebook-f text-xl"></i></a>
+<a class="text-white hover:text-primary transition-colors" href="#"><i class="fab fa-twitter text-xl"></i></a>
+<a class="text-white hover:text-primary transition-colors" href="#"><i class="fab fa-instagram text-xl"></i></a>
+<a class="text-white hover:text-primary transition-colors" href="#"><i class="fab fa-youtube text-xl"></i></a>
+</div>
+</div>
+<!-- Right Side (Login Form) -->
+<div class="w-full md:w-1/2 flex items-center justify-center p-md md:p-lg lg:p-[64px] bg-background/95 relative">
+<img alt="Background" class="absolute inset-0 w-full h-full object-cover z-0 hidden md:block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7SWA1d0CtnPMHc8VkjqQ167uLPV6NKzZebQBwBAX15C_9s_hZ0dvmBpPb5fX0_AHTnOoOflU5FIYNOCEK0WdQr98WuNo-KKRSviNg13ADlDnsOaQk7wyKGlvWBJNLSypV_fHTQYRDBu2dFMtD6qmVWzJLthXJU-0b3JxSOwCWNFqhaAaBbc4IcXVssLvDii3r5bBAbzryl7CHiCJRrhEf3Fvci7damwxTSSUS7ZmaNQ-eRqqJ7yJEBfoe7umIq32MjQXaNQ7IamI">
+<div class="absolute inset-0 bg-black/50 backdrop-blur-sm z-0 hidden md:block"></div>
+<div class="w-full max-w-md z-10 relative">
+<div class="text-center md:text-left mb-xl">
+<h2 class="font-headline-lg text-[40px] leading-[48px] font-bold text-white mb-sm" id="authTitle">Sign in</h2>
+</div>
+<div id="authError" class="hidden bg-error/20 border border-error text-white text-body-sm rounded px-sm py-sm mb-md"></div>
+<form class="space-y-md" onsubmit="return handleLogin(event)">
+<!-- Name Input (register mode only) -->
+<div id="nameFieldWrap" class="hidden">
+<label class="block font-body-md text-body-md text-white mb-xs" for="name">Full Name</label>
+<input class="w-full px-sm py-sm border-0 rounded bg-white text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all font-body-md text-body-md placeholder:text-outline-variant h-[48px]" id="name" type="text" placeholder="Jane Doe">
+</div>
+<!-- Email Input -->
+<div>
+<label class="block font-body-md text-body-md text-white mb-xs" for="email">Email Address</label>
+<input class="w-full px-sm py-sm border-0 rounded bg-white text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all font-body-md text-body-md placeholder:text-outline-variant h-[48px]" id="email" required="" type="email" placeholder="email@example.com">
+</div>
+<!-- Password Input -->
+<div>
+<label class="block font-body-md text-body-md text-white mb-xs" for="password">Password</label>
+<input class="w-full px-sm py-sm border-0 rounded bg-white text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all font-body-md text-body-md placeholder:text-outline-variant h-[48px]" id="password" required="" type="password" placeholder="••••••••">
+</div>
+<!-- Options -->
+<div class="flex items-center gap-xs mt-sm mb-lg">
+<input class="w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary bg-transparent" id="remember" type="checkbox">
+<label class="font-body-sm text-body-sm text-white cursor-pointer" for="remember">Remember Me</label>
+</div>
+<!-- Action Buttons -->
+<div class="space-y-md">
+<button class="w-3/4 md:w-1/2 py-sm bg-primary text-white font-body-md text-body-md rounded hover:bg-primary/90 transition-colors h-[48px]" type="submit" id="authSubmitBtn">
+                            Sign in now
+                        </button>
+<div class="pt-sm">
+<a class="font-body-sm text-body-sm text-white hover:text-primary transition-colors" href="#" onclick="alert('Password reset is not implemented in this mini-project demo.'); return false;">Lost your password?</a>
+</div><div class="pt-sm" id="authToggleText"><span class="font-body-sm text-body-sm text-white/80">Not a user? </span><a class="font-body-sm text-body-sm text-white hover:text-primary transition-colors underline" href="#" onclick="toggleAuthMode('register'); return false;">Sign up</a></div>
+</div>
+</form>
+<!-- Security Notice -->
+<div class="mt-xl pt-lg text-center md:text-left md:absolute md:-bottom-24 md:left-0 md:w-full">
+<p class="font-body-sm text-body-sm text-[12px] text-white/80">By clicking on "Sign in now" you agree to<br><a class="hover:text-white underline" href="#">Terms of Service</a> | <a class="hover:text-white underline" href="#">Privacy Policy</a></p>
+</div>
+</div>
+</div>
+</main>
+</body></html>

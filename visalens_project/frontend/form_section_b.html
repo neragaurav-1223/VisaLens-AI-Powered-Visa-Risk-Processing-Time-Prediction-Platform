@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+
+    <script>
+        function checkAuth() {
+            try {
+                const isLoggedIn = !!localStorage.getItem('visalens_token');
+                if (!isLoggedIn) {
+                    const currentPage = window.location.pathname.split('/').pop() || 'home.html';
+                    window.location.href = 'login.html?redirect=' + encodeURIComponent(currentPage);
+                }
+            } catch (e) {
+                console.warn("Auth check failed", e);
+            }
+        }
+        checkAuth();
+    </script>
+
+
+    
+
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VisaLens | New Assessment — Visa Details</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="assets/js/tailwind-config.js"></script>
+<style>
+        body { background-color: #f8f9ff; color: #0b1c30; font-family: 'Inter', sans-serif; }
+        .glass-panel { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px); border: 1px solid #E2E8F0; }
+        .input-field { background-color: #ffffff; border: 1px solid #CBD5E1; color: #0b1c30; }
+        .input-field:focus { border-color: #0F172A; outline: none; box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.1); }
+        .btn-primary { background-color: #0F172A; color: #ffffff; border-radius: 4px; }
+        .btn-secondary { background-color: #ffffff; color: #0F172A; border: 1px solid #E2E8F0; border-radius: 4px; }
+        .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; }
+    </style>
+<script src="assets/js/app.js"></script>
+</head>
+<body class="bg-background min-h-screen flex">
+<!-- Shared sidebar (rendered by assets/js/layout.js so every page matches) -->
+<div id="visalensSidebar"></div>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col md:ml-64 pt-16 md:pt-0 w-full">
+<div class="flex-1 overflow-y-auto p-md md:p-gutter max-w-container-max mx-auto w-full">
+<div class="mb-lg">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-sm">New Visa Application</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Complete the structured data assessment form below.</p>
+</div>
+<!-- Progress Indicator -->
+<div class="mb-gutter glass-panel p-md rounded-lg">
+<div class="flex items-center justify-between relative"><div class="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-surface-container-high z-0"></div><div class="absolute left-0 top-1/2 -translate-y-1/2 w-2/4 h-1 bg-primary z-0 transition-all duration-300"></div><div class="flex flex-col items-center relative z-10"><div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-sm mb-1"><span class="material-symbols-outlined text-sm">check</span></div><span class="font-label-caps text-label-caps text-on-surface-variant hidden sm:block">Personal</span></div><div class="flex flex-col items-center relative z-10"><div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-sm mb-1">2</div><span class="font-label-caps text-label-caps text-primary hidden sm:block">Visa</span></div><div class="flex flex-col items-center relative z-10"><div class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant flex items-center justify-center font-bold text-sm mb-1">3</div><span class="font-label-caps text-label-caps text-on-surface-variant hidden sm:block">Financial</span></div><div class="flex flex-col items-center relative z-10"><div class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant flex items-center justify-center font-bold text-sm mb-1">4</div><span class="font-label-caps text-label-caps text-on-surface-variant hidden sm:block">Travel</span></div><div class="flex flex-col items-center relative z-10"><div class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant flex items-center justify-center font-bold text-sm mb-1">5</div><span class="font-label-caps text-label-caps text-on-surface-variant hidden sm:block">Documents</span></div></div>
+</div>
+<!-- Form Container -->
+<form class="space-y-gutter" onsubmit="return false;">
+<!-- Section B -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-lg shadow-sm">
+<div class="mb-md border-b border-outline-variant pb-sm"><h3 class="font-headline-md text-headline-md text-on-surface mb-xs">Section B — Visa Details</h3><p class="text-body-sm text-on-surface-variant">Provide the applicant’s intended destination, visa category, travel purpose, and scheduling details for visa assessment.</p></div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md">
+<div><label class="block font-label-caps text-label-caps text-on-surface-variant mb-xs">Destination Country</label><select id="destinationCountry" class="input-field w-full rounded p-sm font-body-md text-body-md"><option value="">Select destination country</option><option value="Canada">Canada</option><option value="Australia">Australia</option><option value="United Kingdom">UK</option><option value="United States">USA</option><option value="Germany">Germany</option><option value="UAE">UAE</option><option value="Singapore">Singapore</option><option value="Malaysia">Malaysia</option><option value="Thailand">Thailand</option></select></div>
+<div><label class="block font-label-caps text-label-caps text-on-surface-variant mb-xs">Visa Type</label><select id="visaType" class="input-field w-full rounded p-sm font-body-md text-body-md"><option>Select visa type</option><option>Tourist</option><option>Student</option><option>Work</option><option>Business</option><option>Dependent</option></select></div>
+<div><label class="block font-label-caps text-label-caps text-on-surface-variant mb-xs">Travel Purpose</label><select id="travelPurpose" class="input-field w-full rounded p-sm font-body-md text-body-md"><option value="">Select purpose</option><option value="tourism">Tourism</option><option value="study">Higher Education</option><option value="work">Employment</option><option value="migration">Migration / Permanent Residency</option><option value="remote-work">Remote Work / Digital Nomad</option></select></div>
+<div><label class="block font-label-caps text-label-caps text-on-surface-variant mb-xs">Intended Travel Duration</label><div class="relative"><input id="travelDuration" class="input-field w-full rounded p-sm font-body-md text-body-md pr-12" placeholder="Enter planned duration" type="number"/><span class="absolute right-3 top-1/2 -translate-y-1/2 text-body-sm text-on-surface-variant">Days</span></div><p class="text-[10px] text-on-surface-variant mt-1">Travel duration helps estimate application complexity.</p></div>
+<div><label class="block font-label-caps text-label-caps text-on-surface-variant mb-xs">Intended Travel Month</label><select id="travelMonth" class="input-field w-full rounded p-sm font-body-md text-body-md"><option>Select month</option><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select></div>
+<div><label class="block font-label-caps text-label-caps text-on-surface-variant mb-xs">Preferred Application Submission Date</label><input id="submissionDate" class="input-field w-full rounded p-sm font-body-md text-body-md" type="date"/></div>
+<div><label class="block font-label-caps text-label-caps text-on-surface-variant mb-xs">Travel Category</label><select id="travelCategory" class="input-field w-full rounded p-sm font-body-md text-body-md"><option>Solo</option><option>Family</option><option>Sponsored</option><option>Company Sponsored</option><option>Academic Sponsored</option></select></div>
+<div><label class="block font-label-caps text-label-caps text-on-surface-variant mb-xs">Urgency Level</label><select id="urgencyLevel" class="input-field w-full rounded p-sm font-body-md text-body-md"><option>Standard</option><option>Moderate Priority</option><option>Urgent</option></select><p class="text-[10px] text-on-surface-variant mt-1">Urgency level may influence processing prioritization analysis.</p></div>
+<div><label class="block font-label-caps text-label-caps text-on-surface-variant mb-xs">Previous Application for Same Destination</label>
+<div class="flex gap-md py-sm">
+<label class="flex items-center gap-xs cursor-pointer"><input class="w-4 h-4" name="prev_app" type="radio" value="Yes"/> <span class="text-body-sm">Yes</span></label>
+<label class="flex items-center gap-xs cursor-pointer"><input class="w-4 h-4" name="prev_app" type="radio" value="No"/> <span class="text-body-sm">No</span></label>
+</div></div>
+<div><label class="block font-label-caps text-label-caps text-on-surface-variant mb-xs">Primary Sponsor Type</label><select id="sponsorType" class="input-field w-full rounded p-sm font-body-md text-body-md"><option>Self-Funded</option><option>Family</option><option>Employer</option><option>Educational</option><option>Business Host</option><option>No Sponsor</option></select></div>
+<div><label class="block font-label-caps text-label-caps text-on-surface-variant mb-xs">Accommodation Arranged</label>
+<div class="flex gap-md py-sm">
+<label class="flex items-center gap-xs cursor-pointer"><input class="w-4 h-4" name="acc_arr" type="radio" value="Yes"/> <span class="text-body-sm">Yes</span></label>
+<label class="flex items-center gap-xs cursor-pointer"><input class="w-4 h-4" name="acc_arr" type="radio" value="No"/> <span class="text-body-sm">No</span></label>
+</div></div>
+<div><label class="block font-label-caps text-label-caps text-on-surface-variant mb-xs">Travel Insurance Planned</label>
+<div class="flex gap-md py-sm">
+<label class="flex items-center gap-xs cursor-pointer"><input class="w-4 h-4" name="ins_plan" type="radio" value="Yes"/> <span class="text-body-sm">Yes</span></label>
+<label class="flex items-center gap-xs cursor-pointer"><input class="w-4 h-4" name="ins_plan" type="radio" value="No"/> <span class="text-body-sm">No</span></label>
+</div></div>
+</div>
+</div>
+<!-- Form Actions -->
+<div class="flex justify-end gap-md pt-md">
+<button class="btn-secondary py-sm px-lg font-body-md text-body-md font-bold" type="button" onclick="window.location.href='form.html'">Back</button>
+<button class="btn-secondary py-sm px-lg font-body-md text-body-md font-bold" type="button" onclick="window.location.href='saved_applications.html'">Save Draft</button>
+<button class="btn-primary py-sm px-lg font-body-md text-body-md font-bold flex items-center gap-xs" type="button" onclick="validateSectionB()">
+                        Next Section <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</form>
+</div>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    VisaLensForm.prefillFromDraft();
+});
+
+function validateSectionB() {
+    try {
+        console.log("Starting Section B validation...");
+        
+        // 1. Clear previous error labels
+        const oldErrors = document.querySelectorAll('.error-msg');
+        for (let i = 0; i < oldErrors.length; i++) {
+            oldErrors[i].remove();
+        }
+
+        // 2. Reset styles
+        const inputs = document.querySelectorAll('.input-field');
+        for (let i = 0; i < inputs.length; i++) {
+            inputs[i].style.border = '';
+        }
+
+        let hasErrors = false;
+
+        // Selects & Inputs
+        const fields = [
+            { id: 'destinationCountry', type: 'select' },
+            { id: 'visaType', type: 'select' },
+            { id: 'travelPurpose', type: 'select' },
+            { id: 'travelDuration', type: 'number' },
+            { id: 'travelMonth', type: 'select' },
+            { id: 'submissionDate', type: 'date' },
+            { id: 'travelCategory', type: 'select' },
+            { id: 'urgencyLevel', type: 'select' },
+            { id: 'sponsorType', type: 'select' }
+        ];
+
+        for (let i = 0; i < fields.length; i++) {
+            const field = fields[i];
+            const input = document.getElementById(field.id);
+            if (!input) continue;
+            
+            let value = input.value ? input.value.trim() : '';
+            let isInvalid = false;
+
+            if (field.type === 'select') {
+                if (value === '' || value.toLowerCase().includes('select')) {
+                    isInvalid = true;
+                }
+            } else {
+                if (value === '') {
+                    isInvalid = true;
+                }
+            }
+
+            if (isInvalid) {
+                hasErrors = true;
+                input.style.border = '2px solid #ba1a1a';
+                
+                const errMsg = document.createElement('span');
+                errMsg.className = 'text-error text-xs font-semibold block mt-1 error-msg';
+                errMsg.style.color = '#ba1a1a';
+                errMsg.textContent = '*requires field';
+                input.parentNode.appendChild(errMsg);
+            }
+        }
+
+        // Radios
+        const radioGroups = ['prev_app', 'acc_arr', 'ins_plan'];
+        for (let i = 0; i < radioGroups.length; i++) {
+            const name = radioGroups[i];
+            const checked = document.querySelector('input[name="' + name + '"]:checked');
+            if (!checked) {
+                hasErrors = true;
+                
+                // Find container to attach error
+                const radioInputs = document.getElementsByName(name);
+                if (radioInputs.length > 0) {
+                    const container = radioInputs[0].parentNode.parentNode;
+                    const errMsg = document.createElement('span');
+                    errMsg.className = 'text-error text-xs font-semibold block mt-1 error-msg';
+                    errMsg.style.color = '#ba1a1a';
+                    errMsg.textContent = '*requires field';
+                    container.appendChild(errMsg);
+                }
+            }
+        }
+
+        if (hasErrors) {
+            alert("Please fill in all required fields (*requires field).");
+        } else {
+            console.log("Section B validation passed. Transitioning to Section C.");
+            const sectionData = VisaLensForm.collectFromIds(
+                ['destinationCountry', 'visaType', 'travelPurpose', 'travelDuration',
+                 'travelMonth', 'submissionDate', 'travelCategory', 'urgencyLevel', 'sponsorType']
+            );
+            ['prev_app', 'acc_arr', 'ins_plan'].forEach(function (name) {
+                const checked = document.querySelector('input[name="' + name + '"]:checked');
+                if (checked) sectionData[name] = checked.value;
+            });
+            VisaLensForm.saveSection(sectionData);
+            window.location.href = 'form_section_c.html';
+        }
+    } catch(err) {
+        alert("Error executing validation: " + err.message);
+    }
+}
+</script>
+<script src="assets/js/layout.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => VisaLensLayout.mount('new'));</script>
+</body></html>

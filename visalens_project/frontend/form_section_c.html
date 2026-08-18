@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+
+    <script>
+        function checkAuth() {
+            try {
+                const isLoggedIn = !!localStorage.getItem('visalens_token');
+                if (!isLoggedIn) {
+                    const currentPage = window.location.pathname.split('/').pop() || 'home.html';
+                    window.location.href = 'login.html?redirect=' + encodeURIComponent(currentPage);
+                }
+            } catch (e) {
+                console.warn("Auth check failed", e);
+            }
+        }
+        checkAuth();
+    </script>
+
+
+    
+
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VisaLens | New Assessment — Financial Details</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Inter & JetBrains Mono -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="assets/js/tailwind-config.js"></script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .step-completed {
+            background-color: #0F172A;
+            color: white;
+        }
+        .step-active {
+            border: 2px solid #0F172A;
+            color: #0F172A;
+            font-weight: 700;
+        }
+        .step-inactive {
+            border: 2px solid #E2E8F0;
+            color: #64748B;
+        }
+        .input-field { background-color: #ffffff; border: 1px solid #CBD5E1; color: #0b1c30; }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #0F172A !important;
+            box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.1);
+        }
+    </style>
+<script src="assets/js/app.js"></script>
+</head>
+<body class="flex min-h-screen overflow-x-hidden">
+<!-- Shared sidebar (rendered by assets/js/layout.js so every page matches) -->
+<div id="visalensSidebar"></div>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 pt-16 md:pt-0 flex-1 flex flex-col w-full">
+<!-- Page Canvas -->
+<div class="p-xl space-y-lg max-w-[1200px] mx-auto w-full">
+<!-- Progress Stepper -->
+<div class="grid grid-cols-5 gap-md w-full">
+<!-- Step 1 -->
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded-full flex items-center justify-center step-completed">
+<span class="material-symbols-outlined text-sm">check</span>
+</div>
+<span class="font-label-caps text-[11px] text-on-surface">Personal Info</span>
+</div>
+<!-- Step 2 -->
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded-full flex items-center justify-center step-completed">
+<span class="material-symbols-outlined text-sm">check</span>
+</div>
+<span class="font-label-caps text-[11px] text-on-surface">Visa Type</span>
+</div>
+<!-- Step 3 -->
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded-full flex items-center justify-center step-active">3</div>
+<span class="font-label-caps text-[11px] text-primary">Financials</span>
+</div>
+<!-- Step 4 -->
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded-full flex items-center justify-center step-inactive">4</div>
+<span class="font-label-caps text-[11px] text-outline">Travel History</span>
+</div>
+<!-- Step 5 -->
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded-full flex items-center justify-center step-inactive">5</div>
+<span class="font-label-caps text-[11px] text-outline">Documents</span>
+</div>
+</div>
+<!-- Content Area: Main Form & Side Panel -->
+<div class="flex gap-gutter items-start">
+<!-- Financial Details Card -->
+<section class="flex-1 bg-white border border-[#E2E8F0] rounded-none p-xl space-y-xl">
+<header class="space-y-sm">
+<h3 class="font-headline-md text-headline-md text-on-surface">Section C — Financial Details</h3>
+<p class="font-body-md text-on-surface-variant max-w-3xl leading-relaxed">
+                            Capture the applicant’s financial strength, employment stability, sponsorship details, and funding sources for risk profiling and visa readiness analysis.
+                        </p>
+</header>
+<form class="space-y-xl" onsubmit="return false;">
+<!-- Row 1: Primary Employment & Income -->
+<div class="grid grid-cols-3 gap-lg">
+<div class="space-y-xs">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Employment Status</label>
+<select id="employmentStatus" class="input-field w-full border-outline-variant bg-white p-sm text-body-sm rounded-none focus:ring-0">
+<option>Full-time Salaried</option>
+<option>Self-Employed / Business</option>
+<option>Freelancer / Contract</option>
+<option>Unemployed / Student</option>
+<option>Retired</option>
+</select>
+</div>
+<div class="space-y-xs">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Occupation / Job Role</label>
+<input id="occupation" class="input-field w-full border-outline-variant bg-white p-sm text-body-sm rounded-none focus:ring-0" placeholder="e.g. Senior Software Engineer" type="text"/>
+</div>
+<div class="space-y-xs">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Monthly Income ($)</label>
+<input id="monthlyIncome" class="input-field w-full border-outline-variant bg-white p-sm text-body-sm rounded-none focus:ring-0" placeholder="0.00" type="number"/>
+</div>
+</div>
+<!-- Row 2: Annuals & Savings -->
+<div class="grid grid-cols-3 gap-lg">
+<div class="space-y-xs">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Annual Income ($)</label>
+<input id="annualIncome" class="input-field w-full border-outline-variant bg-white p-sm text-body-sm rounded-none focus:ring-0" placeholder="0.00" type="number"/>
+</div>
+<div class="space-y-xs">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Current Bank Balance ($)</label>
+<input id="bankBalance" class="input-field w-full border-outline-variant bg-white p-sm text-body-sm rounded-none focus:ring-0" placeholder="Available funds" type="number"/>
+</div>
+<div class="space-y-xs">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Avg. Monthly Savings ($)</label>
+<input id="monthlySavings" class="input-field w-full border-outline-variant bg-white p-sm text-body-sm rounded-none focus:ring-0" placeholder="0.00" type="number"/>
+</div>
+</div>
+<!-- Row 3: Proof & Sources -->
+<div class="grid grid-cols-3 gap-lg items-end">
+<div class="space-y-sm">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">ITR Available?</label>
+<div class="flex gap-md">
+<label class="flex items-center gap-xs cursor-pointer group">
+<input class="text-primary focus:ring-0 w-4 h-4" name="itr" type="radio" value="Yes"/>
+<span class="text-body-sm">Yes</span>
+</label>
+<label class="flex items-center gap-xs cursor-pointer group">
+<input class="text-primary focus:ring-0 w-4 h-4" name="itr" type="radio" value="No"/>
+<span class="text-body-sm">No</span>
+</label>
+</div>
+</div>
+<div class="space-y-sm">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Asset Proof Available?</label>
+<div class="flex gap-md">
+<label class="flex items-center gap-xs cursor-pointer group">
+<input class="text-primary focus:ring-0 w-4 h-4" name="assets" type="radio" value="Yes"/>
+<span class="text-body-sm">Yes</span>
+</label>
+<label class="flex items-center gap-xs cursor-pointer group">
+<input class="text-primary focus:ring-0 w-4 h-4" name="assets" type="radio" value="No"/>
+<span class="text-body-sm">No</span>
+</label>
+</div>
+</div>
+<div class="space-y-xs">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Source of Funds</label>
+<select id="sourceOfFunds" class="input-field w-full border-outline-variant bg-white p-sm text-body-sm rounded-none focus:ring-0">
+<option>Employment Salary</option>
+<option>Business Profit</option>
+<option>Family Sponsorship</option>
+<option>Savings / Investments</option>
+<option>Inheritance</option>
+</select>
+</div>
+</div>
+<!-- Row 4: Sponsorship -->
+<div class="grid grid-cols-3 gap-lg items-end">
+<div class="space-y-sm">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Sponsor Available?</label>
+<div class="flex gap-md">
+<label class="flex items-center gap-xs cursor-pointer">
+<input class="text-primary focus:ring-0 w-4 h-4" name="sponsor" type="radio" value="Yes"/>
+<span class="text-body-sm">Yes</span>
+</label>
+<label class="flex items-center gap-xs cursor-pointer">
+<input class="text-primary focus:ring-0 w-4 h-4" name="sponsor" type="radio" value="No"/>
+<span class="text-body-sm">No</span>
+</label>
+</div>
+</div>
+<div class="space-y-xs">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Sponsor Relationship</label>
+<select id="sponsorRelationship" class="input-field w-full border-outline-variant bg-white p-sm text-body-sm rounded-none focus:ring-0">
+<option>Not Applicable</option>
+<option>Parent / Guardian</option>
+<option>Spouse</option>
+<option>Employer</option>
+<option>Institution</option>
+</select>
+</div>
+<div class="space-y-xs">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Sponsor Financials</label>
+<select id="sponsorFinancials" class="input-field w-full border-outline-variant bg-white p-sm text-body-sm rounded-none focus:ring-0">
+<option>High Stability</option>
+<option>Moderate</option>
+<option>Low / Developing</option>
+<option>Verifying...</option>
+</select>
+</div>
+</div>
+<!-- Row 5: Obligations -->
+<div class="grid grid-cols-3 gap-lg items-end">
+<div class="space-y-sm">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Existing Loans / EMI?</label>
+<div class="flex items-center h-10">
+<label class="relative inline-flex items-center cursor-pointer">
+<input id="loans" class="sr-only peer" type="checkbox" value="Yes"/>
+<div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+<div class="space-y-xs">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Est. Monthly Commitments</label>
+<input id="monthlyCommitments" class="input-field w-full border-outline-variant bg-white p-sm text-body-sm rounded-none focus:ring-0" placeholder="0.00" type="number"/>
+</div>
+<div class="space-y-xs">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Employment Stability</label>
+<select id="employmentStability" class="input-field w-full border-outline-variant bg-white p-sm text-body-sm rounded-none focus:ring-0">
+<option>Stable (&gt; 2 Years)</option>
+<option>Mid (1-2 Years)</option>
+<option>Probation / New Job</option>
+<option>Insecure / Contractual</option>
+</select>
+</div>
+</div>
+<!-- Row 6: Bank & Notes -->
+<div class="grid grid-cols-3 gap-lg">
+<div class="space-y-xs">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Bank Accounts Used</label>
+<input id="bankAccountsUsed" class="input-field w-full border-outline-variant bg-white p-sm text-body-sm rounded-none focus:ring-0" min="1" type="number" value="1"/>
+</div>
+<div class="space-y-sm">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Large Recent Deposits?</label>
+<div class="flex items-center h-10">
+<label class="relative inline-flex items-center cursor-pointer">
+<input id="largeDeposits" class="sr-only peer" type="checkbox" value="Yes"/>
+<div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+<div class="space-y-xs">
+<label class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">Financial Notes</label>
+<textarea id="financialNotes" class="w-full border-outline-variant bg-white p-sm text-body-sm rounded-none focus:ring-0 h-10 resize-none" placeholder="Add any additional context..."></textarea>
+</div>
+</div>
+</form>
+<!-- Footer Actions -->
+<footer class="flex justify-between items-center pt-xl border-t border-outline-variant">
+<button class="flex items-center gap-sm px-lg py-md border border-outline-variant text-on-surface font-label-caps hover:bg-surface-container transition-colors" onclick="window.location.href='form_section_b.html'">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+                            Back
+                        </button>
+<div class="flex gap-md">
+<button class="px-lg py-md border border-outline-variant text-on-surface font-label-caps hover:bg-surface-container transition-colors" onclick="window.location.href='saved_applications.html'">
+                                Save Draft
+                            </button>
+<button class="px-lg py-md bg-primary text-white font-label-caps hover:opacity-90 transition-opacity flex items-center gap-sm" onclick="validateSectionC()">
+                                Next Section
+                                <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</div>
+</footer>
+</section>
+<!-- Side Panel: Guidance -->
+<aside class="w-80 space-y-md">
+<div class="bg-surface-container-low border border-outline-variant p-md">
+<h4 class="font-label-caps text-[12px] text-primary mb-md flex items-center gap-sm">
+<span class="material-symbols-outlined text-[18px]">info</span>
+                            Financial Profile Guidance
+                        </h4>
+<ul class="space-y-md">
+<li class="flex gap-sm items-start">
+<span class="material-symbols-outlined text-[16px] text-secondary mt-1">verified</span>
+<p class="text-body-sm text-on-surface-variant">Traceable funds from established bank accounts significantly improve approval ratings.</p>
+</li>
+<li class="flex gap-sm items-start">
+<span class="material-symbols-outlined text-[16px] text-secondary mt-1">verified</span>
+<p class="text-body-sm text-on-surface-variant">Income Tax Returns (ITR) serve as the highest standard for proof of stability.</p>
+</li>
+<li class="flex gap-sm items-start">
+<span class="material-symbols-outlined text-[16px] text-secondary mt-1">verified</span>
+<p class="text-body-sm text-on-surface-wider">Sudden large deposits without clear explanations are often flagged during risk profiling.</p>
+</li>
+</ul>
+</div>
+<!-- Risk Preview (Aesthetic Accent) -->
+<div class="bg-white border border-outline-variant p-md relative overflow-hidden group">
+<div class="absolute left-0 top-0 h-full w-1 bg-secondary"></div>
+<p class="font-label-caps text-[10px] text-on-surface-variant uppercase mb-xs">Live Risk Forecast</p>
+<h5 class="text-headline-md font-bold text-on-surface mb-md">Low Risk</h5>
+<div class="w-full bg-surface-container h-1 rounded-full overflow-hidden">
+<div class="bg-secondary h-full w-[15%]" style="transition: width 1s ease-in-out;"></div>
+</div>
+<p class="text-[11px] text-on-surface-variant mt-sm">Profile currently looks strong. Complete the form for a full audit.</p>
+</div>
+<!-- Decorative Graphic -->
+<div class="w-full aspect-video border border-outline-variant overflow-hidden relative grayscale">
+<img class="w-full h-full object-cover" data-alt="A clean, minimalist architectural detail." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_56evvE0eRekTF0-tY5npCcs6k28Ep6bOQxNp-KEovozRYqgTica8S90j5RbKvqPBfg1hkn9dkhWHFpf-3Q5R2CyaKtlFmijC-x0nOcjmeO8kxaK7R15SYAt5GIpYE08rZx6TqEklP3c9qcf92AAjgGlLmWDrnLYsaabZgJyGdW1n8BJ__1jktZEa-d8dS8z0N8QimaWq_V4MwaRBL6Rt-UGi3kPm17vQFzIZaPSEAQqHQ11Jced3g2-u6e5DmPl2lLAXjoW3zcA"/>
+<div class="absolute inset-0 bg-primary/10 mix-blend-multiply"></div>
+</div>
+</aside>
+</div>
+</div>
+<!-- Footer (Shared) -->
+<footer class="mt-auto border-t border-outline-variant bg-surface-container-lowest py-lg px-xl flex flex-col md:flex-row justify-between items-center max-w-container-max mx-auto w-full">
+<div class="space-y-xs">
+<h1 class="font-headline-md text-headline-md text-primary font-bold">VisaLens</h1>
+<p class="font-body-sm text-on-surface-variant">© 2026 VisaLens. All rights reserved.</p>
+</div>
+<div class="flex gap-lg font-body-sm text-on-surface-variant">
+<a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="hover:text-primary transition-colors" href="#">Terms of Service</a>
+<a class="hover:text-primary transition-colors" href="#">Security Architecture</a>
+</div>
+</footer>
+</main>
+<script>
+        // Micro-interaction for the "Next Section" button hover
+        const nextBtn = document.querySelector('button.bg-primary');
+        if(nextBtn) {
+            nextBtn.addEventListener('mouseenter', () => {
+                const arrow = nextBtn.querySelector('span:last-child');
+                if(arrow) {
+                    arrow.style.transform = 'translateX(4px)';
+                    arrow.style.transition = 'transform 0.2s ease-in-out';
+                }
+            });
+            nextBtn.addEventListener('mouseleave', () => {
+                const arrow = nextBtn.querySelector('span:last-child');
+                if(arrow) {
+                    arrow.style.transform = 'translateX(0px)';
+                }
+            });
+        }
+
+        // Simple form interaction: auto-fill Annual Income if Monthly is changed
+        const monthlyInput = document.getElementById('monthlyIncome');
+        const annualInput = document.getElementById('annualIncome');
+        
+        if(monthlyInput && annualInput) {
+            monthlyInput.addEventListener('input', (e) => {
+                const val = e.target.value;
+                if(val && val > 0) {
+                    annualInput.value = val * 12;
+                }
+            });
+        }
+
+        function validateSectionC() {
+            try {
+                console.log("Starting Section C validation...");
+                
+                // Clear errors
+                const oldErrors = document.querySelectorAll('.error-msg');
+                for (let i = 0; i < oldErrors.length; i++) {
+                    oldErrors[i].remove();
+                }
+
+                const inputs = document.querySelectorAll('.input-field');
+                for (let i = 0; i < inputs.length; i++) {
+                    inputs[i].style.border = '';
+                }
+
+                let hasErrors = false;
+
+                // Inputs
+                const fields = [
+                    { id: 'employmentStatus', type: 'select' },
+                    { id: 'occupation', type: 'text' },
+                    { id: 'monthlyIncome', type: 'number' },
+                    { id: 'annualIncome', type: 'number' },
+                    { id: 'bankBalance', type: 'number' },
+                    { id: 'monthlySavings', type: 'number' },
+                    { id: 'sourceOfFunds', type: 'select' },
+                    { id: 'sponsorRelationship', type: 'select' },
+                    { id: 'sponsorFinancials', type: 'select' },
+                    { id: 'monthlyCommitments', type: 'number' },
+                    { id: 'employmentStability', type: 'select' },
+                    { id: 'bankAccountsUsed', type: 'number' }
+                ];
+
+                for (let i = 0; i < fields.length; i++) {
+                    const field = fields[i];
+                    const input = document.getElementById(field.id);
+                    if (!input) continue;
+
+                    let value = input.value ? input.value.trim() : '';
+                    let isInvalid = false;
+
+                    if (field.type === 'select') {
+                        if (value === '' || value.toLowerCase().includes('select')) {
+                            isInvalid = true;
+                        }
+                    } else {
+                        if (value === '') {
+                            isInvalid = true;
+                        }
+                    }
+
+                    if (isInvalid) {
+                        hasErrors = true;
+                        input.style.border = '2px solid #ba1a1a';
+                        
+                        const errMsg = document.createElement('span');
+                        errMsg.className = 'text-error text-xs font-semibold block mt-1 error-msg';
+                        errMsg.style.color = '#ba1a1a';
+                        errMsg.textContent = '*requires field';
+                        input.parentNode.appendChild(errMsg);
+                    }
+                }
+
+                // Radios
+                const radioGroups = ['itr', 'assets', 'sponsor'];
+                for (let i = 0; i < radioGroups.length; i++) {
+                    const name = radioGroups[i];
+                    const checked = document.querySelector('input[name="' + name + '"]:checked');
+                    if (!checked) {
+                        hasErrors = true;
+                        const radioInputs = document.getElementsByName(name);
+                        if (radioInputs.length > 0) {
+                            const container = radioInputs[0].parentNode.parentNode;
+                            const errMsg = document.createElement('span');
+                            errMsg.className = 'text-error text-xs font-semibold block mt-1 error-msg';
+                            errMsg.style.color = '#ba1a1a';
+                            errMsg.textContent = '*requires field';
+                            container.appendChild(errMsg);
+                        }
+                    }
+                }
+
+                if (hasErrors) {
+                    alert("Please fill in all required fields (*requires field).");
+                } else {
+                    console.log("Section C validation passed. Transitioning to Section D.");
+                    const sectionData = VisaLensForm.collectFromIds([
+                        'employmentStatus', 'occupation', 'monthlyIncome', 'annualIncome',
+                        'bankBalance', 'monthlySavings', 'sourceOfFunds', 'sponsorRelationship',
+                        'sponsorFinancials', 'loans', 'monthlyCommitments', 'employmentStability',
+                        'bankAccountsUsed', 'largeDeposits', 'financialNotes'
+                    ]);
+                    ['itr', 'assets', 'sponsor'].forEach(function (name) {
+                        const checked = document.querySelector('input[name="' + name + '"]:checked');
+                        if (checked) sectionData[name] = checked.value;
+                    });
+                    VisaLensForm.saveSection(sectionData);
+                    window.location.href = 'form_section_d.html';
+                }
+            } catch(err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            VisaLensForm.prefillFromDraft();
+        });
+    </script>
+<script src="assets/js/layout.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => VisaLensLayout.mount('new'));</script>
+</body></html>

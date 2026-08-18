@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+
+    <script>
+        function checkAuth() {
+            try {
+                const isLoggedIn = !!localStorage.getItem('visalens_token');
+                if (!isLoggedIn) {
+                    const currentPage = window.location.pathname.split('/').pop() || 'home.html';
+                    window.location.href = 'login.html?redirect=' + encodeURIComponent(currentPage);
+                }
+            } catch (e) {
+                console.warn("Auth check failed", e);
+            }
+        }
+        checkAuth();
+    </script>
+
+
+    
+
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>VisaLens | New Assessment — Travel History</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="assets/js/tailwind-config.js"></script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; color: #0F172A; }
+        .glass-panel { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px); border: 1px solid #E2E8F0; }
+        .form-input { 
+            background-color: white; 
+            border: 1px solid #CBD5E1; 
+            border-radius: 4px;
+            padding: 8px 12px;
+            transition: all 0.2s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #0F172A;
+            box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.1);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .step-completed { @apply text-secondary font-bold; }
+        .step-active { @apply text-primary font-bold border-b-2 border-primary; }
+        .step-upcoming { @apply text-outline font-normal; }
+    </style>
+<script src="assets/js/app.js"></script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex overflow-hidden">
+<!-- Shared sidebar (rendered by assets/js/layout.js so every page matches) -->
+<div id="visalensSidebar"></div>
+<!-- Main Content Area -->
+<main class="md:ml-64 pt-16 md:pt-0 flex-1 flex flex-col h-screen overflow-y-auto">
+<!-- Stepper Component -->
+<div class="bg-surface-container-lowest px-xl py-lg border-b border-outline-variant">
+<div class="max-w-container-max mx-auto flex justify-between items-center relative">
+<div class="absolute top-1/2 left-0 w-full h-[2px] bg-surface-container z-0 -translate-y-1/2"></div>
+<!-- Step 1: Personal (Completed) -->
+<div class="relative z-10 flex flex-col items-center gap-sm">
+<div class="w-8 h-8 rounded-full bg-secondary text-white flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" data-icon="check" style="font-variation-settings: &quot;wght&quot; 700;">check</span>
+</div>
+<span class="font-label-caps text-label-caps text-secondary">Personal</span>
+</div>
+<!-- Step 2: Visa (Completed) -->
+<div class="relative z-10 flex flex-col items-center gap-sm">
+<div class="w-8 h-8 rounded-full bg-secondary text-white flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" data-icon="check" style="font-variation-settings: &quot;wght&quot; 700;">check</span>
+</div>
+<span class="font-label-caps text-label-caps text-secondary">Visa</span>
+</div>
+<!-- Step 3: Financial (Completed) -->
+<div class="relative z-10 flex flex-col items-center gap-sm">
+<div class="w-8 h-8 rounded-full bg-secondary text-white flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" data-icon="check" style="font-variation-settings: &quot;wght&quot; 700;">check</span>
+</div>
+<span class="font-label-caps text-label-caps text-secondary">Financial</span>
+</div>
+<!-- Step 4: Travel (Active) -->
+<div class="relative z-10 flex flex-col items-center gap-sm">
+<div class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center border-4 border-surface-container-lowest shadow-sm">
+<span class="material-symbols-outlined text-[20px]" data-icon="flight_takeoff">flight_takeoff</span>
+</div>
+<span class="font-label-caps text-label-caps text-primary font-bold">Travel History</span>
+</div>
+<!-- Step 5: Documents (Upcoming) -->
+<div class="relative z-10 flex flex-col items-center gap-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" data-icon="description">description</span>
+</div>
+<span class="font-label-caps text-label-caps text-outline">Documents</span>
+</div>
+</div>
+</div>
+<!-- Scrollable Form Container -->
+<div class="flex-1 p-xl">
+<div class="max-w-container-max mx-auto grid grid-cols-12 gap-lg items-start">
+<!-- Main Form Card -->
+<div class="col-span-12 lg:col-span-9 bg-surface-container-lowest border border-outline-variant p-xl rounded-lg shadow-sm">
+<header class="mb-xl">
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold">Section D — Travel History</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-sm max-w-3xl">
+                            Capture the applicant’s international travel experience, prior visa outcomes, and destination-specific travel history to support risk profiling and destination suitability analysis.
+                        </p>
+</header>
+<form class="space-y-xl" onsubmit="return false;">
+<!-- Row 1: Trips and Previous Countries -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Number of International Trips</label>
+<input id="intlTrips" class="form-input text-body-md" placeholder="e.g. 12" type="number">
+</div>
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Countries Visited Previously</label>
+<div class="relative">
+<input id="prevCountries" class="form-input text-body-md w-full pr-10" placeholder="Search countries..." type="text">
+<span class="material-symbols-outlined absolute right-3 top-2.5 text-outline pointer-events-none" data-icon="search">search</span>
+</div>
+</div>
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Recent Travel Frequency</label>
+<select id="travelFrequency" class="form-input text-body-md appearance-none">
+<option>Select frequency</option>
+<option>No prior international travel</option>
+<option>1–2 trips last 3 years</option>
+<option>3–5 trips last 3 years</option>
+<option>Frequent traveler 5+</option>
+</select>
+</div>
+</div>
+<!-- Row 2: Refusals -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg pt-lg border-t border-surface-container">
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Previous Visa Refusal</label>
+<div class="flex items-center gap-xl mt-sm">
+<label class="flex items-center gap-sm cursor-pointer">
+<input class="w-4 h-4 text-primary focus:ring-primary" name="refusal" value="Yes" onclick="document.getElementById('refusal_num').disabled=false; document.getElementById('refusal_country').disabled=false;" type="radio">
+<span class="font-body-md text-body-md">Yes</span>
+</label>
+<label class="flex items-center gap-sm cursor-pointer">
+<input checked="" class="w-4 h-4 text-primary focus:ring-primary" name="refusal" value="No" onclick="document.getElementById('refusal_num').disabled=true; document.getElementById('refusal_country').disabled=true;" type="radio">
+<span class="font-body-md text-body-md">No</span>
+</label>
+</div>
+</div>
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Number of Previous Refusals</label>
+<input class="form-input text-body-md disabled:bg-surface-container disabled:text-outline" disabled="" id="refusal_num" placeholder="0" type="number">
+</div>
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Refusal Country / Countries</label>
+<input class="form-input text-body-md disabled:bg-surface-container disabled:text-outline" disabled="" id="refusal_country" placeholder="Specify countries" type="text">
+</div>
+</div>
+<!-- Row 3: Compliance Issues -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Any Overstay History</label>
+<div class="flex items-center gap-xl mt-sm">
+<label class="flex items-center gap-sm cursor-pointer">
+<input class="w-4 h-4 text-primary focus:ring-primary" name="overstay" value="Yes" type="radio">
+<span class="font-body-md text-body-md">Yes</span>
+</label>
+<label class="flex items-center gap-sm cursor-pointer">
+<input checked="" class="w-4 h-4 text-primary focus:ring-primary" name="overstay" value="No" type="radio">
+<span class="font-body-md text-body-md">No</span>
+</label>
+</div>
+</div>
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Immigration / Compliance Issues</label>
+<select id="complianceIssues" class="form-input text-body-md">
+<option>None</option>
+<option>Minor documentation</option>
+<option>Overstay</option>
+<option>Visa condition violation</option>
+<option>Other</option>
+</select>
+</div>
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Explanation</label>
+<textarea id="complianceExplanation" class="form-input text-body-md h-[42px] resize-none" placeholder="Provide details if applicable..."></textarea>
+</div>
+</div>
+<!-- Row 4: Current Destination Visit -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg pt-lg border-t border-surface-container">
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Previous Visit to Destination</label>
+<div class="flex items-center h-[42px]">
+<button id="prevVisitSwitch" aria-checked="false" class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-outline-variant transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" onclick="this.classList.toggle('bg-secondary'); this.querySelector('span').classList.toggle('translate-x-5');" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+</button>
+</div>
+</div>
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Number of Visits</label>
+<input id="numVisits" class="form-input text-body-md" placeholder="0" type="number">
+</div>
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Last Visit to Destination</label>
+<input id="lastVisitDate" class="form-input text-body-md" type="date">
+</div>
+</div>
+<!-- Row 5: Patterns and Compliance -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Typical Travel Purpose</label>
+<select id="typicalPurpose" class="form-input text-body-md">
+<option value="tourism">Tourism</option>
+<option value="work">Business / Conference</option>
+<option value="tourism">Family Visit</option>
+<option value="study">Study</option>
+<option value="work">Employment</option>
+<option value="migration">Migration / Permanent Residency</option>
+<option value="remote-work">Remote Work / Digital Nomad</option>
+</select>
+</div>
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Travel Pattern Consistency</label>
+<select id="travelConsistency" class="form-input text-body-md">
+<option>Consistent</option>
+<option>Occasional</option>
+<option>Limited</option>
+<option>Irregular</option>
+</select>
+</div>
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Return Compliance History</label>
+<select id="returnCompliance" class="form-input text-body-md">
+<option>Always returned</option>
+<option>Mostly compliant</option>
+<option>Minor concerns</option>
+<option>Non-compliance</option>
+</select>
+</div>
+</div>
+<!-- Row 6: Scoring and Notes -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg pt-lg border-t border-surface-container">
+<div class="flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Selected Destination Strength</label>
+<div class="flex flex-col gap-xs">
+<select id="destinationStrength" class="form-input text-body-md">
+<option>Strong</option>
+<option>Moderate</option>
+<option>Weak</option>
+<option>None</option>
+</select>
+<div class="flex items-center gap-sm mt-sm">
+<input class="w-4 h-4 text-primary rounded-sm" id="proof" type="checkbox">
+<label class="font-body-sm text-body-sm text-on-surface-variant" for="proof">Supporting Travel Proof Available</label>
+</div>
+</div>
+</div>
+<div class="md:col-span-2 flex flex-col gap-sm">
+<label class="font-label-caps text-label-caps text-on-surface-variant">Travel History Notes</label>
+<textarea id="travelNotes" class="form-input text-body-md h-[80px] w-full" placeholder="Internal consultant notes on applicant's travel behavior, anomalies, or special considerations..."></textarea>
+</div>
+</div>
+</form>
+</div>
+<!-- Guidance Side Card -->
+<div class="col-span-12 lg:col-span-3 space-y-lg">
+<div class="bg-surface-container border border-outline-variant p-lg rounded-lg">
+<div class="flex items-center gap-sm mb-md text-primary">
+<span class="material-symbols-outlined" data-icon="info" style="font-variation-settings: &quot;FILL&quot; 1;">info</span>
+<h3 class="font-headline-md text-[18px] font-bold">Travel Profile Guidance</h3>
+</div>
+<ul class="space-y-md">
+<li class="flex gap-sm">
+<span class="material-symbols-outlined text-secondary text-[20px] flex-shrink-0" data-icon="task_alt">task_alt</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant"><span class="font-bold text-on-surface">Risk Reduction:</span> A consistent history of returning to their home country significantly lowers the refusal risk score.</p>
+</li>
+<li class="flex gap-sm">
+<span class="material-symbols-outlined text-error text-[20px] flex-shrink-0" data-icon="report">report</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant"><span class="font-bold text-on-surface">Refusal Scrutiny:</span> Any prior refusals from 'Five Eyes' countries require mandatory disclosure and detailed explanation in Section D.</p>
+</li>
+<li class="flex gap-sm">
+<span class="material-symbols-outlined text-secondary text-[20px] flex-shrink-0" data-icon="sync_alt">sync_alt</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant"><span class="font-bold text-on-surface">Return Compliance:</span> Verified previous stays within the requested destination are high-weight positive indicators.</p>
+</li>
+</ul>
+<div class="mt-lg pt-lg border-t border-outline-variant">
+<p class="font-label-caps text-[10px] text-outline uppercase tracking-wider">System Accuracy Level</p>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-xs overflow-hidden">
+<div class="bg-secondary h-full w-[94%]"></div>
+</div>
+<p class="text-right font-data-mono text-[11px] text-on-secondary-container mt-xs">94.2% CONFIDENCE</p>
+</div>
+</div>
+<div class="relative rounded-lg overflow-hidden h-48 group cursor-pointer shadow-sm">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A clean flight path visual." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOsehd5shBTgK4qSzWrMwQrRLMphuVsRGL09YJb15lEordAbQn_sBaqEclBtwR0A1sP6d5AgYxOmYJBPFKyPp_-qdG4SlQcjH_m4kXuycqi-PvQrx-3b_7hj2O3LPiQwWETGIAoc59vSyUQaDXEzDI94RX_IzvbhiUWaiTZdJibLG4d32HadLf-FhgbwLcW65SbWQ9UWOb9HVqH7W6I9i-H-EPl0PyXxZCDL0V5ZipZK-wdF9G3akxO5LhynIGZ6FgOgN1rTbu5XE">
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent flex flex-col justify-end p-md">
+<p class="font-label-caps text-white text-[10px] opacity-80">PRO FEATURE</p>
+<h4 class="font-body-md text-white font-bold">Cross-border Intel</h4>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Actions Shell -->
+<footer class="sticky bottom-0 bg-surface-container-lowest border-t border-outline-variant py-md px-xl flex justify-between items-center z-30">
+<div class="flex items-center gap-md">
+<span class="font-body-sm text-body-sm text-outline">© 2026 VisaLens. All rights reserved.</span>
+</div>
+<div class="flex items-center gap-md">
+<button class="px-lg py-md border border-outline-variant bg-white text-primary font-label-caps text-label-caps rounded-lg hover:bg-surface-container-low transition-all" onclick="window.location.href='form_section_c.html'">Back</button>
+<button class="px-lg py-md border border-outline-variant bg-white text-primary font-label-caps text-label-caps rounded-lg hover:bg-surface-container-low transition-all" onclick="window.location.href='saved_applications.html'">Save Draft</button>
+<button class="px-xl py-md bg-primary text-white font-label-caps text-label-caps rounded-lg hover:opacity-90 transition-all flex items-center gap-sm" onclick="validateSectionD()">
+                    Next Section
+                    <span class="material-symbols-outlined text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</footer>
+</main>
+<script>
+        // Simple micro-interactions
+        document.querySelectorAll('input, select, textarea').forEach(el => {
+            el.addEventListener('focus', () => {
+                el.parentElement.querySelector('label')?.classList.add('text-primary');
+            });
+            el.addEventListener('blur', () => {
+                el.parentElement.querySelector('label')?.classList.remove('text-primary');
+            });
+        });
+
+        function validateSectionD() {
+            try {
+                console.log("Starting Section D validation...");
+                
+                // Clear errors
+                const oldErrors = document.querySelectorAll('.error-msg');
+                for (let i = 0; i < oldErrors.length; i++) {
+                    oldErrors[i].remove();
+                }
+
+                const inputs = document.querySelectorAll('.form-input');
+                for (let i = 0; i < inputs.length; i++) {
+                    inputs[i].style.border = '';
+                }
+
+                let hasErrors = false;
+
+                // Inputs to check
+                const fields = [
+                    { id: 'intlTrips', type: 'number' },
+                    { id: 'prevCountries', type: 'text' },
+                    { id: 'travelFrequency', type: 'select' },
+                    { id: 'complianceIssues', type: 'select' },
+                    { id: 'typicalPurpose', type: 'select' },
+                    { id: 'travelConsistency', type: 'select' },
+                    { id: 'returnCompliance', type: 'select' },
+                    { id: 'destinationStrength', type: 'select' }
+                ];
+
+                for (let i = 0; i < fields.length; i++) {
+                    const field = fields[i];
+                    const input = document.getElementById(field.id);
+                    if (!input) continue;
+
+                    let value = input.value ? input.value.trim() : '';
+                    let isInvalid = false;
+
+                    if (field.type === 'select') {
+                        if (value === '' || value.toLowerCase().includes('select')) {
+                            isInvalid = true;
+                        }
+                    } else {
+                        if (value === '') {
+                            isInvalid = true;
+                        }
+                    }
+
+                    if (isInvalid) {
+                        hasErrors = true;
+                        input.style.border = '2px solid #ba1a1a';
+                        
+                        const errMsg = document.createElement('span');
+                        errMsg.className = 'text-error text-xs font-semibold block mt-1 error-msg';
+                        errMsg.style.color = '#ba1a1a';
+                        errMsg.textContent = '*requires field';
+                        input.parentNode.appendChild(errMsg);
+                    }
+                }
+
+                // Radio groups: refusal, overstay
+                const radioGroups = ['refusal', 'overstay'];
+                for (let i = 0; i < radioGroups.length; i++) {
+                    const name = radioGroups[i];
+                    const checked = document.querySelector('input[name="' + name + '"]:checked');
+                    if (!checked) {
+                        hasErrors = true;
+                        const radioInputs = document.getElementsByName(name);
+                        if (radioInputs.length > 0) {
+                            const container = radioInputs[0].parentNode.parentNode;
+                            const errMsg = document.createElement('span');
+                            errMsg.className = 'text-error text-xs font-semibold block mt-1 error-msg';
+                            errMsg.style.color = '#ba1a1a';
+                            errMsg.textContent = '*requires field';
+                            container.appendChild(errMsg);
+                        }
+                    }
+                }
+
+                // Conditional Validation: Refusal
+                const refusalChecked = document.querySelector('input[name="refusal"]:checked');
+                if (refusalChecked && refusalChecked.value === 'Yes') {
+                    const refNum = document.getElementById('refusal_num');
+                    const refCountry = document.getElementById('refusal_country');
+                    
+                    if (refNum && (!refNum.value || refNum.value.trim() === '')) {
+                        hasErrors = true;
+                        refNum.style.border = '2px solid #ba1a1a';
+                        const errMsg = document.createElement('span');
+                        errMsg.className = 'text-error text-xs font-semibold block mt-1 error-msg';
+                        errMsg.style.color = '#ba1a1a';
+                        errMsg.textContent = '*requires field';
+                        refNum.parentNode.appendChild(errMsg);
+                    }
+                    if (refCountry && (!refCountry.value || refCountry.value.trim() === '')) {
+                        hasErrors = true;
+                        refCountry.style.border = '2px solid #ba1a1a';
+                        const errMsg = document.createElement('span');
+                        errMsg.className = 'text-error text-xs font-semibold block mt-1 error-msg';
+                        errMsg.style.color = '#ba1a1a';
+                        errMsg.textContent = '*requires field';
+                        refCountry.parentNode.appendChild(errMsg);
+                    }
+                }
+
+                // Conditional Validation: Compliance Explanation
+                const compIssues = document.getElementById('complianceIssues');
+                if (compIssues && compIssues.value !== 'None') {
+                    const compExpl = document.getElementById('complianceExplanation');
+                    if (compExpl && (!compExpl.value || compExpl.value.trim() === '')) {
+                        hasErrors = true;
+                        compExpl.style.border = '2px solid #ba1a1a';
+                        const errMsg = document.createElement('span');
+                        errMsg.className = 'text-error text-xs font-semibold block mt-1 error-msg';
+                        errMsg.style.color = '#ba1a1a';
+                        errMsg.textContent = '*requires field';
+                        compExpl.parentNode.appendChild(errMsg);
+                    }
+                }
+
+                // Conditional Validation: Previous Visits
+                const prevVisitBtn = document.getElementById('prevVisitSwitch');
+                if (prevVisitBtn && prevVisitBtn.classList.contains('bg-secondary')) {
+                    const numVisits = document.getElementById('numVisits');
+                    const lastVisitDate = document.getElementById('lastVisitDate');
+
+                    if (numVisits && (!numVisits.value || numVisits.value.trim() === '')) {
+                        hasErrors = true;
+                        numVisits.style.border = '2px solid #ba1a1a';
+                        const errMsg = document.createElement('span');
+                        errMsg.className = 'text-error text-xs font-semibold block mt-1 error-msg';
+                        errMsg.style.color = '#ba1a1a';
+                        errMsg.textContent = '*requires field';
+                        numVisits.parentNode.appendChild(errMsg);
+                    }
+                    if (lastVisitDate && (!lastVisitDate.value || lastVisitDate.value.trim() === '')) {
+                        hasErrors = true;
+                        lastVisitDate.style.border = '2px solid #ba1a1a';
+                        const errMsg = document.createElement('span');
+                        errMsg.className = 'text-error text-xs font-semibold block mt-1 error-msg';
+                        errMsg.style.color = '#ba1a1a';
+                        errMsg.textContent = '*requires field';
+                        lastVisitDate.parentNode.appendChild(errMsg);
+                    }
+                }
+
+                if (hasErrors) {
+                    alert("Please fill in all required fields (*requires field).");
+                } else {
+                    console.log("Section D validation passed. Transitioning to Section E.");
+                    const sectionData = VisaLensForm.collectFromIds([
+                        'intlTrips', 'prevCountries', 'travelFrequency', 'refusal_num', 'refusal_country',
+                        'complianceIssues', 'complianceExplanation', 'numVisits', 'lastVisitDate',
+                        'typicalPurpose', 'travelConsistency', 'returnCompliance', 'destinationStrength',
+                        'proof', 'travelNotes'
+                    ]);
+                    ['refusal', 'overstay'].forEach(function (name) {
+                        const checked = document.querySelector('input[name="' + name + '"]:checked');
+                        if (checked) sectionData[name] = checked.value;
+                    });
+                    const prevVisitBtn = document.getElementById('prevVisitSwitch');
+                    sectionData.prevVisitSwitch = prevVisitBtn && prevVisitBtn.classList.contains('bg-secondary');
+                    VisaLensForm.saveSection(sectionData);
+                    window.location.href = 'form_section_e.html';
+                }
+            } catch(err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            VisaLensForm.prefillFromDraft();
+        });
+    </script>
+<script src="assets/js/layout.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => VisaLensLayout.mount('new'));</script>
+</body></html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+
+    <script>
+        function checkAuth() {
+            try {
+                const isLoggedIn = !!localStorage.getItem('visalens_token');
+                if (!isLoggedIn) {
+                    const currentPage = window.location.pathname.split('/').pop() || 'home.html';
+                    window.location.href = 'login.html?redirect=' + encodeURIComponent(currentPage);
+                }
+            } catch (e) {
+                console.warn("Auth check failed", e);
+            }
+        }
+        checkAuth();
+    </script>
+
+
+    
+
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>VisaLens | Documents</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="assets/js/tailwind-config.js"></script>
+<style>
+        body { background-color: #f8f9ff; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid #E2E8F0;
+        }
+        .status-verified { background-color: #D1FAE5; color: #065F46; }
+        .status-missing { background-color: #FEE2E2; color: #991B1B; }
+        .status-pending { background-color: #FEF3C7; color: #92400E; }
+        .status-flagged { background-color: #F3E8FF; color: #6B21A8; }
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        
+        /* Custom Table Styling */
+        .doc-table th { @apply font-label-caps text-label-caps text-on-surface-variant text-left py-md px-lg bg-surface-container-low border-b border-outline-variant; }
+        .doc-table td { @apply py-md px-lg border-b border-outline-variant align-middle; }
+        .doc-table tr:hover { @apply bg-surface-container-lowest transition-colors duration-150; }
+        
+        .side-nav-active {
+            @apply flex items-center gap-md text-primary font-bold border-l-4 border-primary bg-surface-container px-md py-sm scale-[0.99] transition-transform;
+        }
+        .side-nav-inactive {
+            @apply flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-high transition-colors duration-200;
+        }
+    </style>
+<script src="assets/js/app.js"></script>
+</head>
+<body class="font-body-md text-on-surface">
+<!-- Shared sidebar (rendered by assets/js/layout.js so every page matches) -->
+<div id="visalensSidebar"></div>
+<!-- Main Wrapper -->
+<div class="md:ml-64 pt-16 md:pt-0 min-h-screen flex flex-col">
+<!-- Content Canvas -->
+<main class="flex-1 p-lg max-w-container-max mx-auto w-full" id="mainContent">
+<!-- Page Header -->
+<div class="mb-xl">
+<h3 class="font-headline-lg text-headline-lg font-bold text-on-surface">Documents Management</h3>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">Audit and verify applicant documentation for Canada Tourist Visa assessment. Ensure all critical financial and identity records are up-to-date and compliant.</p>
+</div>
+<!-- Status Strip -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-lg mb-xl">
+<div class="bg-white p-lg rounded-xl border border-outline-variant flex justify-between items-center">
+<div>
+<p class="font-label-caps text-label-caps text-on-surface-variant uppercase mb-xs">Total Documents</p>
+<p class="font-headline-md text-headline-md text-on-surface">16</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-3xl" data-icon="inventory_2">inventory_2</span>
+</div>
+<div class="bg-white p-lg rounded-xl border border-outline-variant flex justify-between items-center border-l-4 border-secondary">
+<div>
+<p class="font-label-caps text-label-caps text-on-surface-variant uppercase mb-xs">Verified</p>
+<p class="font-headline-md text-headline-md text-secondary">11</p>
+</div>
+<span class="material-symbols-outlined text-secondary text-3xl" data-icon="check_circle">check_circle</span>
+</div>
+<div class="bg-white p-lg rounded-xl border border-outline-variant flex justify-between items-center border-l-4 border-error">
+<div>
+<p class="font-label-caps text-label-caps text-on-surface-variant uppercase mb-xs">Missing</p>
+<p class="font-headline-md text-headline-md text-error">3</p>
+</div>
+<span class="material-symbols-outlined text-error text-3xl" data-icon="warning">warning</span>
+</div>
+<div class="bg-white p-lg rounded-xl border border-outline-variant flex justify-between items-center border-l-4 border-tertiary-fixed-dim">
+<div>
+<p class="font-label-caps text-label-caps text-on-surface-variant uppercase mb-xs">Pending Audit</p>
+<p class="font-headline-md text-headline-md text-on-tertiary-container">2</p>
+</div>
+<span class="material-symbols-outlined text-on-tertiary-container text-3xl" data-icon="history">history</span>
+</div>
+</div>
+<div class="flex flex-col lg:flex-row gap-lg">
+<!-- Left Panel: Inventory Table (70%) -->
+<div class="lg:w-[70%] space-y-lg">
+<!-- Identity & Core -->
+<div class="bg-white rounded-xl border border-outline-variant overflow-hidden shadow-sm">
+<div class="bg-surface-container-low px-lg py-md border-b border-outline-variant flex justify-between items-center">
+<h4 class="font-headline-md text-[18px] font-bold">Identity &amp; Core Documents</h4>
+<span class="px-md py-xs bg-surface-container text-on-surface-variant text-xs font-bold rounded-full">4 Items</span>
+</div>
+<table class="w-full doc-table border-collapse">
+<thead>
+<tr>
+<th class="">Document Name</th>
+<th class="">Format</th>
+<th class="">Status</th>
+<th class="">Importance</th>
+<th class="text-right">Actions</th>
+</tr>
+</thead>
+<tbody>
+<tr style="transform: translateX(0px); transition: transform 0.2s ease-out;">
+<td class="">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" data-icon="description">description</span>
+<div>
+<p class="font-body-sm font-bold">Passport_BioData.pdf</p>
+<p class="text-[11px] text-on-surface-variant">Uploaded 22 Oct 2023</p>
+</div>
+</div>
+</td>
+<td class="font-data-mono text-[12px] uppercase">PDF</td>
+<td class=""><span class="px-md py-xs rounded-full status-verified font-label-caps">Verified</span></td>
+<td class=""><span class="text-error font-bold text-xs">CRITICAL</span></td>
+<td class="text-right">
+<button class="p-xs text-on-surface-variant hover:text-primary" onclick="alert('Viewing Passport_BioData.pdf...')"><span class="material-symbols-outlined" data-icon="visibility">visibility</span></button>
+<button class="p-xs text-on-surface-variant hover:text-secondary" onclick="alert('Passport verified!')"><span class="material-symbols-outlined" data-icon="task_alt">task_alt</span></button>
+</td>
+</tr>
+<tr style="transform: translateX(0px); transition: transform 0.2s ease-out;">
+<td class="">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" data-icon="image">image</span>
+<div>
+<p class="font-body-sm font-bold">Applicant_Photo.jpg</p>
+<p class="text-[11px] text-on-surface-variant">Uploaded 22 Oct 2023</p>
+</div>
+</div>
+</td>
+<td class="font-data-mono text-[12px] uppercase">JPG</td>
+<td class=""><span class="px-md py-xs rounded-full status-pending font-label-caps">Pending Audit</span></td>
+<td class=""><span class="text-on-surface-variant font-bold text-xs">HIGH</span></td>
+<td class="text-right">
+<button class="p-xs text-on-surface-variant hover:text-primary" onclick="alert('Viewing Applicant_Photo.jpg...')"><span class="material-symbols-outlined" data-icon="visibility">visibility</span></button>
+<button class="p-xs text-on-surface-variant hover:text-secondary" onclick="alert('Photo verified!')"><span class="material-symbols-outlined" data-icon="task_alt">task_alt</span></button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Financial Proof -->
+<div class="bg-white rounded-xl border border-outline-variant overflow-hidden shadow-sm">
+<div class="bg-surface-container-low px-lg py-md border-b border-outline-variant flex justify-between items-center">
+<h4 class="font-headline-md text-[18px] font-bold">Financial Proof</h4>
+<span class="px-md py-xs bg-surface-container text-on-surface-variant text-xs font-bold rounded-full">6 Items</span>
+</div>
+<table class="w-full doc-table border-collapse">
+<thead>
+<tr style="transform: translateX(0px); transition: transform 0.2s ease-out;">
+<th class="w-1/3">Document Name</th>
+<th class="">Format</th>
+<th class="">Status</th>
+<th class="">Importance</th>
+<th class="text-right">Actions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" data-icon="description">description</span>
+<div>
+<p class="font-body-sm font-bold">Bank_Statements_Q3.pdf</p>
+<p class="text-[11px] text-on-surface-variant">Uploaded 19 Oct 2023</p>
+</div>
+</div>
+</td>
+<td class="font-data-mono text-[12px] uppercase">PDF</td>
+<td class=""><span class="px-md py-xs rounded-full status-verified font-label-caps">Verified</span></td>
+<td class=""><span class="text-error font-bold text-xs">CRITICAL</span></td>
+<td class="text-right">
+<button class="p-xs text-on-surface-variant hover:text-primary" onclick="alert('Viewing Bank_Statements_Q3.pdf...')"><span class="material-symbols-outlined" data-icon="visibility">visibility</span></button>
+<button class="p-xs text-on-surface-variant hover:text-secondary" onclick="alert('Bank statement verified!')"><span class="material-symbols-outlined" data-icon="task_alt">task_alt</span></button>
+</td>
+</tr>
+<tr style="transform: translateX(0px); transition: transform 0.2s ease-out;">
+<td class="">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="upload_file">upload_file</span>
+<div>
+<p class="font-body-sm font-bold text-on-surface-variant italic">Tax_Returns_2022.pdf</p>
+<p class="text-[11px] text-error font-bold">MISSING</p>
+</div>
+</div>
+</td>
+<td class="font-data-mono text-[12px] uppercase text-on-surface-variant">—</td>
+<td class=""><span class="px-md py-xs rounded-full status-missing font-label-caps">Missing</span></td>
+<td class=""><span class="text-on-surface-variant font-bold text-xs">MEDIUM</span></td>
+<td class="text-right">
+<button class="bg-primary-container text-on-primary-container text-[11px] px-sm py-xs rounded uppercase font-bold" onclick="alert('Requested document Tax_Returns_2022.pdf!')">Request</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Right Panel: Readiness & Audit (30%) -->
+<div class="lg:w-[30%] space-y-lg">
+<div class="sticky top-[100px]">
+<!-- Readiness Gauge -->
+<div class="bg-white p-lg rounded-xl border border-outline-variant shadow-sm mb-lg">
+<h4 class="font-label-caps text-label-caps text-on-surface-variant uppercase mb-lg">Overall Document Readiness</h4>
+<div class="relative flex flex-col items-center">
+<svg class="w-40 h-40 transform -rotate-90">
+<circle class="text-surface-container-high" cx="80" cy="80" fill="transparent" r="70" stroke="currentColor" stroke-width="12"></circle>
+<circle class="text-secondary transition-all duration-1000" cx="80" cy="80" fill="transparent" r="70" stroke="currentColor" stroke-dasharray="440" stroke-dashoffset="140.8" stroke-linecap="round" stroke-width="12"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-display-lg text-[32px] font-extrabold text-on-surface">68%</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant">READY</span>
+</div>
+</div>
+<div class="mt-lg pt-lg border-t border-outline-variant">
+<p class="text-body-sm text-on-surface-variant text-center">Documentation is <b>partially complete</b>. 5 items require action before final submission.</p>
+</div>
+</div>
+<!-- Critical Deficiencies -->
+<div class="bg-white p-lg rounded-xl border border-outline-variant shadow-sm mb-lg">
+<div class="flex items-center gap-sm mb-md text-error">
+<span class="material-symbols-outlined" data-icon="report">report</span>
+<h4 class="font-label-caps text-label-caps uppercase">Critical Deficiencies</h4>
+</div>
+<ul class="space-y-md">
+<li class="flex gap-sm items-start">
+<div class="w-1.5 h-1.5 rounded-full bg-error mt-2"></div>
+<p class="text-body-sm font-bold">Salary Slips (3 Months) Missing</p>
+</li>
+<li class="flex gap-sm items-start">
+<div class="w-1.5 h-1.5 rounded-full bg-error mt-2"></div>
+<p class="text-body-sm font-bold">Sponsor ID Proof Pending</p>
+</li>
+<li class="flex gap-sm items-start opacity-50">
+<div class="w-1.5 h-1.5 rounded-full bg-on-surface-variant mt-2"></div>
+<p class="text-body-sm">Travel Insurance Certificate</p>
+</li>
+</ul>
+</div>
+<!-- Consultant Notes -->
+<div class="bg-white p-lg rounded-xl border border-outline-variant shadow-sm mb-lg">
+<h4 class="font-label-caps text-label-caps text-on-surface-variant uppercase mb-md">Consultant Audit Notes</h4>
+<textarea class="w-full h-32 bg-surface-container-lowest border border-outline-variant rounded-lg p-md text-body-sm focus:ring-1 focus:ring-primary focus:outline-none" placeholder="Enter remarks for the applicant or internal audit team..."></textarea>
+<button class="w-full mt-md text-primary font-bold text-xs py-sm border border-primary rounded hover:bg-surface-container transition-colors uppercase" onclick="alert('Audit Notes saved successfully!')">Save Draft</button>
+</div>
+<!-- Bulk Actions -->
+<div class="bg-inverse-surface text-inverse-on-surface p-lg rounded-xl shadow-md">
+<h4 class="font-label-caps text-label-caps uppercase opacity-70 mb-md">Quick Actions</h4>
+<div class="grid grid-cols-1 gap-sm">
+<button class="flex items-center gap-md p-sm hover:bg-white/10 rounded transition-colors text-body-sm" onclick="alert('Downloading full document archive...')">
+<span class="material-symbols-outlined" data-icon="download">download</span>
+                                    Download Full Archive
+                                </button>
+<button class="flex items-center gap-md p-sm hover:bg-white/10 rounded transition-colors text-body-sm" onclick="alert('Requesting missing documents from applicant...')">
+<span class="material-symbols-outlined" data-icon="outgoing_mail">outgoing_mail</span>
+                                    Request Missing Docs
+                                </button>
+<button class="flex items-center gap-md p-sm hover:bg-white/10 rounded transition-colors text-body-sm text-secondary-fixed" onclick="alert('Verifying all current documents...')">
+<span class="material-symbols-outlined" data-icon="verified_user">verified_user</span>
+                                    Verify All Current
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Spacer for scroll -->
+<div class="h-xl"></div>
+</main>
+</div>
+<script>
+        // Micro-interaction for hover states and transitions
+        document.querySelectorAll('.doc-table tr').forEach(row => {
+            row.addEventListener('mouseenter', () => {
+                row.style.transform = 'translateX(4px)';
+                row.style.transition = 'transform 0.2s ease-out';
+            });
+            row.addEventListener('mouseleave', () => {
+                row.style.transform = 'translateX(0px)';
+            });
+        });
+    </script>
+    <script>
+        let currentAppId = null;
+        let currentChecklist = [];
+
+        function statusBadge(status) {
+            if (status === 'Uploaded') return '<span class="bg-[#D1FAE5] text-[#065F46] px-sm py-xs rounded text-[10px] font-bold uppercase tracking-wider">Uploaded</span>';
+            if (status === 'Missing') return '<span class="bg-[#FEE2E2] text-[#991B1B] px-sm py-xs rounded text-[10px] font-bold uppercase tracking-wider">Missing</span>';
+            return '<span class="bg-surface-container-high text-on-surface-variant px-sm py-xs rounded text-[10px] font-bold uppercase tracking-wider">Pending</span>';
+        }
+
+        function renderChecklist(record) {
+            currentAppId = record.id;
+            const a = record.data.analysis || {};
+            currentChecklist = a.documents_checklist || [];
+
+            const rows = currentChecklist.map((doc, idx) => `
+                <div class="flex items-center justify-between p-md border border-outline-variant rounded mb-sm bg-white">
+                    <div class="flex items-center gap-md">
+                        <span class="material-symbols-outlined text-on-surface-variant">description</span>
+                        <span class="font-medium text-body-sm">${doc.item}</span>
+                    </div>
+                    <div class="flex items-center gap-md">
+                        ${statusBadge(doc.status)}
+                        <select data-idx="${idx}" class="doc-status-select border border-outline-variant rounded px-sm py-1 text-body-sm">
+                            <option value="Pending" ${doc.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            <option value="Uploaded" ${doc.status === 'Uploaded' ? 'selected' : ''}>Uploaded</option>
+                            <option value="Missing" ${doc.status === 'Missing' ? 'selected' : ''}>Missing</option>
+                        </select>
+                    </div>
+                </div>`).join('');
+
+            const uploadedCount = currentChecklist.filter(d => d.status === 'Uploaded').length;
+            const total = currentChecklist.length || 1;
+            const pct = Math.round((uploadedCount / total) * 100);
+
+            document.getElementById('mainContent').innerHTML = `
+                <div class="max-w-3xl mx-auto py-xl px-lg">
+                    <div class="flex justify-between items-start mb-lg">
+                        <div>
+                            <h2 class="font-headline-lg text-headline-lg text-primary mb-xs">Document Checklist</h2>
+                            <p class="text-on-surface-variant">${record.destination_country || '-'} &middot; ${record.visa_type || '-'}</p>
+                        </div>
+                        <button class="bg-white border border-outline-variant px-md py-sm rounded font-semibold text-body-sm" onclick="window.location.href='analysis_result.html?id=${record.id}'">Back to Report</button>
+                    </div>
+                    <div class="bg-white border border-outline-variant rounded p-md mb-lg">
+                        <div class="flex justify-between text-body-sm mb-xs"><span>Completion</span><span class="font-bold">${pct}%</span></div>
+                        <div class="w-full bg-surface-container-highest rounded-full h-2"><div class="bg-secondary h-2 rounded-full" style="width:${pct}%"></div></div>
+                    </div>
+                    <div id="docRows">${rows}</div>
+                    <p class="text-body-sm text-on-surface-variant mt-md">Changes save automatically as you update a document's status.</p>
+                </div>
+            `;
+
+            document.querySelectorAll('.doc-status-select').forEach(sel => {
+                sel.addEventListener('change', async (e) => {
+                    const idx = parseInt(e.target.getAttribute('data-idx'), 10);
+                    currentChecklist[idx].status = e.target.value;
+                    try {
+                        await VisaLensAPI.updateDocuments(currentAppId, currentChecklist);
+                        const record2 = await VisaLensAPI.getApplication(currentAppId);
+                        renderChecklist(record2);
+                    } catch (err) {
+                        alert('Could not save: ' + err.message);
+                    }
+                });
+            });
+        }
+
+        async function loadDocuments() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id') || VisaLensForm.getCurrentApplicationId();
+            if (!VisaLensAPI.isLoggedIn()) {
+                window.location.href = 'login.html?redirect=documents.html';
+                return;
+            }
+            if (!id) {
+                document.getElementById('mainContent').innerHTML = `
+                    <div class="max-w-xl mx-auto mt-xl bg-white border border-outline-variant rounded p-xl text-center">
+                        <h2 class="font-headline-md text-headline-md mb-md">No application selected</h2>
+                        <p class="text-on-surface-variant mb-lg">Run an analysis first to get a tailored document checklist.</p>
+                        <button class="bg-primary text-on-primary px-lg py-md rounded font-bold" onclick="window.location.href='form.html'">Start Assessment</button>
+                    </div>`;
+                return;
+            }
+            try {
+                const record = await VisaLensAPI.getApplication(id);
+                renderChecklist(record);
+            } catch (err) {
+                document.getElementById('mainContent').innerHTML = `<div class="p-lg bg-error-container text-on-error-container rounded m-lg">Could not load documents: ${err.message}</div>`;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadDocuments);
+    </script>
+<script src="assets/js/layout.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => VisaLensLayout.mount('documents'));</script>
+</body></html>

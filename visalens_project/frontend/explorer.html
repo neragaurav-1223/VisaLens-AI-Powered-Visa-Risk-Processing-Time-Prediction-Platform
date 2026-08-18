@@ -1,0 +1,128 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+
+    <script>
+        function checkAuth() {
+            try {
+                const isLoggedIn = !!localStorage.getItem('visalens_token');
+                if (!isLoggedIn) {
+                    const currentPage = window.location.pathname.split('/').pop() || 'home.html';
+                    window.location.href = 'login.html?redirect=' + encodeURIComponent(currentPage);
+                }
+            } catch (e) {
+                console.warn("Auth check failed", e);
+            }
+        }
+        checkAuth();
+    </script>
+
+
+    
+
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>VisaLens | Destination Explorer</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Config (shared across every page) -->
+<script src="assets/js/tailwind-config.js"></script>
+<style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .data-row:hover {
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.1);
+            transform: translateY(-1px);
+        }
+    </style>
+<script src="assets/js/app.js"></script>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex overflow-hidden">
+<!-- Shared sidebar (rendered by assets/js/layout.js so every page matches) -->
+<div id="visalensSidebar"></div>
+<!-- Main Content Wrapper -->
+<main class="flex-1 md:ml-64 pt-16 md:pt-0 flex flex-col h-screen overflow-y-auto" id="mainContent">
+</main>
+<script>
+    function renderCountries(list) {
+        if (!list.length) {
+            return '<p class="text-on-surface-variant p-lg">No destinations match your filters.</p>';
+        }
+        return `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg p-lg">` +
+            list.map(c => `
+                <div class="bg-white border border-outline-variant rounded p-lg hover:shadow-md transition-all">
+                    <div class="flex justify-between items-start mb-sm">
+                        <h3 class="font-headline-md text-headline-md">${c.country}</h3>
+                        <span class="bg-secondary-container text-on-secondary-container px-sm py-1 rounded text-[11px] font-bold">${c.approval_rate}% approval</span>
+                    </div>
+                    <p class="text-body-sm text-on-surface-variant mb-md">${c.visa_type} &middot; ${c.region}</p>
+                    <div class="grid grid-cols-2 gap-md mb-md text-body-sm">
+                        <div><p class="text-on-surface-variant text-[11px] uppercase font-bold">Avg. Processing</p><p class="font-semibold">${c.avg_processing_days} days</p></div>
+                        <div><p class="text-on-surface-variant text-[11px] uppercase font-bold">Min. Bank Balance</p><p class="font-semibold">$${c.min_bank_balance_usd.toLocaleString()}</p></div>
+                    </div>
+                    <p class="text-body-sm text-on-surface-variant">${c.notes}</p>
+                    <div class="flex flex-wrap gap-xs mt-md">
+                        ${c.popular_for.map(p => `<span class="bg-surface-container-high px-sm py-1 rounded text-[10px] font-bold uppercase">${p}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('') + `</div>`;
+    }
+
+    async function runExplorerSearch() {
+        const query = document.getElementById('explorerQuery').value;
+        const purpose = document.getElementById('explorerPurpose').value;
+        const region = document.getElementById('explorerRegion').value;
+        const resultsBox = document.getElementById('explorerResults');
+        resultsBox.innerHTML = '<p class="p-lg text-on-surface-variant">Loading...</p>';
+        try {
+            const list = await VisaLensAPI.explorer({ query, purpose, region });
+            resultsBox.innerHTML = renderCountries(list);
+        } catch (err) {
+            resultsBox.innerHTML = `<div class="p-lg text-error">Could not load destinations: ${err.message}</div>`;
+        }
+    }
+
+    function initExplorer() {
+        const main = document.getElementById('mainContent');
+        main.innerHTML = `
+            <div class="p-lg border-b border-outline-variant bg-white sticky top-0 z-10">
+                <h2 class="font-headline-lg text-headline-lg text-primary mb-md">Destination Explorer</h2>
+                <div class="flex flex-col md:flex-row gap-md">
+                    <input id="explorerQuery" type="text" placeholder="Search country or visa type..." class="flex-1 border border-outline-variant rounded px-md py-sm">
+                    <select id="explorerPurpose" class="border border-outline-variant rounded px-md py-sm">
+                        <option value="">All Purposes</option>
+                        <option value="work">Work</option>
+                        <option value="study">Study</option>
+                        <option value="tourism">Tourism</option>
+                        <option value="migration">Migration</option>
+                        <option value="remote-work">Remote Work</option>
+                    </select>
+                    <select id="explorerRegion" class="border border-outline-variant rounded px-md py-sm">
+                        <option value="">All Regions</option>
+                        <option value="Europe">Europe</option>
+                        <option value="North America">North America</option>
+                        <option value="Oceania">Oceania</option>
+                        <option value="Asia">Asia</option>
+                        <option value="Middle East">Middle East</option>
+                    </select>
+                    <button class="bg-primary text-on-primary px-lg py-sm rounded font-bold" onclick="runExplorerSearch()">Search</button>
+                </div>
+            </div>
+            <div id="explorerResults"></div>
+        `;
+        document.getElementById('explorerQuery').addEventListener('keyup', (e) => { if (e.key === 'Enter') runExplorerSearch(); });
+        document.getElementById('explorerPurpose').addEventListener('change', runExplorerSearch);
+        document.getElementById('explorerRegion').addEventListener('change', runExplorerSearch);
+        runExplorerSearch();
+    }
+
+    document.addEventListener('DOMContentLoaded', initExplorer);
+</script>
+<script src="assets/js/layout.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => VisaLensLayout.mount('explorer'));</script>
+</body></html>

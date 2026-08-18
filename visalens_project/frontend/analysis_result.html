@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+
+    <script>
+        function checkAuth() {
+            try {
+                const isLoggedIn = !!localStorage.getItem('visalens_token');
+                if (!isLoggedIn) {
+                    const currentPage = window.location.pathname.split('/').pop() || 'home.html';
+                    window.location.href = 'login.html?redirect=' + encodeURIComponent(currentPage);
+                }
+            } catch (e) {
+                console.warn("Auth check failed", e);
+            }
+        }
+        checkAuth();
+    </script>
+
+
+    
+
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VisaLens | Analysis Report</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .card-accent-crimson:hover { border-left: 2px solid #ba1a1a; }
+        .card-accent-amber:hover { border-left: 2px solid #b87500; }
+        .card-accent-emerald:hover { border-left: 2px solid #006c49; }
+        
+        @keyframes subtle-pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+        .animate-pulse-subtle { animation: subtle-pulse 3s infinite ease-in-out; }
+    </style>
+<script src="assets/js/tailwind-config.js"></script>
+<script src="assets/js/app.js"></script>
+</head>
+<body class="bg-background text-on-surface font-body-md min-h-screen">
+<!-- Shared sidebar (rendered by assets/js/layout.js so every page matches) -->
+<div id="visalensSidebar"></div>
+<!-- Main Content Area -->
+<main class="md:ml-64 pt-16 md:pt-0 p-lg max-w-container-max mx-auto" id="mainContent">
+<!-- Header -->
+<header class="flex flex-col md:flex-row justify-between items-start md:items-end gap-lg mb-xl">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-primary mb-xs">Visa Analysis Report</h2>
+<p class="text-body-lg text-on-surface-variant">Comprehensive application assessment and risk projection for Canadian immigration pathways.</p>
+<div class="flex flex-wrap gap-sm mt-md">
+<span class="bg-surface-container-high px-sm py-1 rounded text-body-sm font-medium border border-outline-variant">ID: VL-9821-X</span>
+<span class="bg-surface-container-high px-sm py-1 rounded text-body-sm font-medium border border-outline-variant">John David</span>
+<span class="bg-surface-container-high px-sm py-1 rounded text-body-sm font-medium border border-outline-variant">Dest: Canada</span>
+<span class="bg-surface-container-high px-sm py-1 rounded text-body-sm font-medium border border-outline-variant">Visa: Tourist</span>
+<span class="bg-surface-container-high px-sm py-1 rounded text-body-sm font-medium border border-outline-variant">09 Jul 2026</span>
+</div>
+</div>
+<div class="flex gap-sm">
+<button class="bg-white border border-outline-variant px-md py-sm rounded flex items-center gap-sm text-body-sm font-semibold hover:bg-surface-container-low transition-colors" onclick="alert('Downloading PDF report...')">
+<span class="material-symbols-outlined">download</span> Download
+                </button>
+<button class="bg-white border border-outline-variant px-md py-sm rounded flex items-center gap-sm text-body-sm font-semibold hover:bg-surface-container-low transition-colors" onclick="alert('Export options triggered...')">
+<span class="material-symbols-outlined">share</span> Export
+                </button>
+<button class="bg-primary text-on-primary px-md py-sm rounded flex items-center gap-sm text-body-sm font-semibold hover:opacity-90 transition-opacity" onclick="window.location.href='form.html'">
+<span class="material-symbols-outlined">refresh</span> Re-run
+                </button>
+</div>
+</header>
+<!-- Executive Summary Strip -->
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg mb-xl">
+<!-- Risk Score -->
+<div class="bg-white p-lg border border-outline-variant rounded transition-all hover:shadow-md card-accent-crimson flex flex-col justify-between">
+<div class="flex justify-between items-start mb-sm">
+<span class="text-label-caps text-on-surface-variant">RISK SCORE</span>
+<span class="material-symbols-outlined text-error">warning</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-error">72/100</h3>
+<p class="text-body-sm text-on-surface-variant">High Risk Assessment</p>
+</div>
+</div>
+<!-- Delay Window -->
+<div class="bg-white p-lg border border-outline-variant rounded transition-all hover:shadow-md card-accent-amber flex flex-col justify-between">
+<div class="flex justify-between items-start mb-sm">
+<span class="text-label-caps text-on-surface-variant">DELAY WINDOW</span>
+<span class="material-symbols-outlined text-on-tertiary-container">schedule</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md">18–28 Days</h3>
+<p class="text-body-sm text-on-surface-variant">Moderate Delay Expected</p>
+</div>
+</div>
+<!-- Readiness -->
+<div class="bg-white p-lg border border-outline-variant rounded transition-all hover:shadow-md card-accent-amber flex flex-col justify-between">
+<div class="flex justify-between items-start mb-sm">
+<span class="text-label-caps text-on-surface-variant">READINESS</span>
+<span class="material-symbols-outlined text-on-tertiary-container">fact_check</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md">68/100</h3>
+<p class="text-body-sm text-on-surface-variant">Incomplete Documentation</p>
+</div>
+</div>
+<!-- Best Match -->
+<div class="bg-white p-lg border border-outline-variant rounded transition-all hover:shadow-md card-accent-emerald flex flex-col justify-between">
+<div class="flex justify-between items-start mb-sm">
+<span class="text-label-caps text-on-surface-variant">BEST MATCH</span>
+<span class="material-symbols-outlined text-secondary">explore</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md">UAE (84/100)</h3>
+<p class="text-body-sm text-on-surface-variant">Higher Success Probability</p>
+</div>
+</div>
+</section>
+<!-- Section 1: Application Overview -->
+<section class="mb-xl">
+<div class="bg-white border border-outline-variant rounded p-lg flex flex-col md:flex-row gap-xl items-center relative overflow-hidden">
+<div class="flex-1">
+<h4 class="text-label-caps text-on-surface-variant mb-md">APPLICATION OVERVIEW</h4>
+<p class="font-body-lg text-body-lg text-on-surface leading-relaxed">
+                        The current application for a Canada tourist visa shows <span class="font-bold text-error">elevated review risk</span> primarily driven by recent refusal history and inconsistencies in documented financial buffers. While the intent of travel is well-articulated, the absence of recent salary slips creates a critical evidentiary gap. Consultant intervention is recommended before final submission to IRCC.
+                    </p>
+</div>
+<div class="w-full md:w-64 bg-surface-container-low rounded-lg p-md border border-outline-variant flex flex-col items-center">
+<img class="w-24 h-24 rounded-full object-cover mb-md border-2 border-white shadow-sm" data-alt="A high-quality, professional corporate portrait." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUXFhms8UdeHxwiUEIP467bMe_LPa1EVAwJTCnTvsS6kMg96uW8bWnosAiCVR2WZgepGAx96VyrdcvbX6Xnrvn2B34ZoWtX-NptAJYOWMpWG1rjw2gVraHqUMbW6M-9mdJS9Aw729is3OUFvlcER2RsGoEAMwISL7MBH3w3xvSAYYRtmK5yZvHi7lRFm8i4kAFNA9kXG8XsOF_iStBSgQOvc--rySPLnWf2nZng1lOJkbH6QW-eZmWFYhLGSklSDpw6YYG5d7159k"/>
+<div class="text-center">
+<p class="font-semibold text-body-md">John David</p>
+<p class="text-body-sm text-on-surface-variant">Primary Applicant</p>
+<p class="text-[10px] bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full mt-sm inline-block font-bold">VERIFIED IDENTITY</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 2: Risk Profiling -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-lg mb-xl">
+<div class="lg:col-span-8 bg-white border border-outline-variant rounded p-lg">
+<h4 class="text-label-caps text-on-surface-variant mb-xl">RISK PROFILING &amp; CONTRIBUTORS</h4>
+<div class="flex flex-col md:flex-row items-center gap-xl">
+<!-- Radial Gauge Simulation -->
+<div class="relative w-48 h-48 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-surface-container-highest" cx="96" cy="96" fill="transparent" r="88" stroke="currentColor" stroke-width="12"></circle>
+<circle class="text-error transition-all duration-1000" cx="96" cy="96" fill="transparent" r="88" stroke="currentColor" stroke-dasharray="553" stroke-dashoffset="155" stroke-width="12"></circle>
+</svg>
+<div class="absolute flex flex-col items-center">
+<span class="font-display-lg text-display-lg leading-none">72</span>
+<span class="text-label-caps text-on-surface-variant">HIGH RISK</span>
+</div>
+</div>
+<!-- Contributors List -->
+<div class="flex-1 w-full space-y-md">
+<div class="flex justify-between items-center p-sm bg-error-container/10 rounded border-l-4 border-error">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-error">history</span>
+<span class="text-body-md font-medium">Refusal history</span>
+</div>
+<span class="text-error font-bold text-body-sm">CRITICAL</span>
+</div>
+<div class="flex justify-between items-center p-sm bg-error-container/10 rounded border-l-4 border-error">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-error">account_balance_wallet</span>
+<span class="text-body-md font-medium">Low financial buffer</span>
+</div>
+<span class="text-error font-bold text-body-sm">HIGH</span>
+</div>
+<div class="flex justify-between items-center p-sm bg-tertiary-container/10 rounded border-l-4 border-on-tertiary-container">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-tertiary-container">description</span>
+<span class="text-body-md font-medium">Missing recent slips</span>
+</div>
+<span class="text-on-tertiary-container font-bold text-body-sm">MEDIUM</span>
+</div>
+</div>
+</div>
+<!-- Segmented Metrics -->
+<div class="grid grid-cols-2 md:grid-cols-5 gap-md mt-xl pt-xl border-t border-outline-variant">
+<div class="text-center">
+<p class="text-label-caps text-on-surface-variant mb-xs">FINANCIAL</p>
+<p class="font-data-mono text-error">88/100</p>
+</div>
+<div class="text-center">
+<p class="text-label-caps text-on-surface-variant mb-xs">TRAVEL</p>
+<p class="font-data-mono text-on-tertiary-container">45/100</p>
+</div>
+<div class="text-center">
+<p class="text-label-caps text-on-surface-variant mb-xs">DOCS</p>
+<p class="font-data-mono text-error">76/100</p>
+</div>
+<div class="text-center">
+<p class="text-label-caps text-on-surface-variant mb-xs">COMPLEXITY</p>
+<p class="font-data-mono text-secondary">12/100</p>
+</div>
+<div class="text-center">
+<p class="text-label-caps text-on-surface-variant mb-xs">SPONSOR</p>
+<p class="font-data-mono text-on-tertiary-container">55/100</p>
+</div>
+</div>
+</div>
+<div class="lg:col-span-4 bg-white border border-outline-variant rounded p-lg flex flex-col h-full relative">
+<h4 class="text-label-caps text-on-surface-variant mb-lg">RISK DISTRIBUTION MAP</h4>
+<div class="flex-1 relative flex items-center justify-center">
+<div class="relative z-10 text-center p-md">
+<p class="text-body-sm text-on-surface-variant mb-md italic">Heatmap reveals correlation between geographic stability and previous refusal patterns.</p>
+<div class="space-y-sm text-left">
+<div class="flex justify-between text-body-sm border-b border-outline-variant pb-xs">
+<span>Stability Factor</span>
+<span class="font-bold">4.2/10</span>
+</div>
+<div class="flex justify-between text-body-sm border-b border-outline-variant pb-xs">
+<span>Consistency Check</span>
+<span class="font-bold text-error">FAIL</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Processing Delay Analysis -->
+<section class="mb-xl">
+<div class="bg-white border border-outline-variant rounded p-lg">
+<h4 class="text-label-caps text-on-surface-variant mb-lg">PROCESSING DELAY ANALYSIS</h4>
+<div class="flex flex-col lg:flex-row gap-xl items-start">
+<div class="flex-1 w-full">
+<div class="mb-md flex justify-between items-end">
+<span class="text-body-sm font-semibold">18–28 Days Window</span>
+<span class="text-body-sm text-on-surface-variant">Benchmark: 12 Days</span>
+</div>
+<div class="h-4 bg-surface-container-high rounded-full relative overflow-hidden">
+<div class="absolute left-0 top-0 h-full bg-secondary w-1/4"></div>
+<div class="absolute left-[25%] top-0 h-full bg-on-tertiary-container w-1/2"></div>
+<div class="absolute left-[75%] top-0 h-full bg-error/20 w-1/4"></div>
+<!-- Range Marker -->
+<div class="absolute left-[35%] top-0 h-full w-[25%] border-x-2 border-primary bg-primary/10 animate-pulse-subtle"></div>
+</div>
+<div class="mt-md grid grid-cols-3 text-center gap-base">
+<div class="p-sm bg-surface-container rounded">
+<p class="text-[10px] text-on-surface-variant">FAST</p>
+<p class="font-data-mono text-body-sm">14-18d</p>
+</div>
+<div class="p-sm bg-secondary-container/20 rounded border border-secondary/30">
+<p class="text-[10px] text-on-surface-variant">EXPECTED</p>
+<p class="font-data-mono text-body-sm font-bold">18-28d</p>
+</div>
+<div class="p-sm bg-surface-container rounded">
+<p class="text-[10px] text-on-surface-variant">DELAYED</p>
+<p class="font-data-mono text-body-sm">30-40d+</p>
+</div>
+</div>
+</div>
+<div class="w-full lg:w-80 space-y-md">
+<div class="p-md border border-outline-variant rounded flex items-start gap-md">
+<span class="material-symbols-outlined text-on-tertiary-container">priority_high</span>
+<div>
+<p class="font-semibold text-body-sm">Delay Driver: Document Audit</p>
+<p class="text-body-sm text-on-surface-variant">Inconsistent slips usually trigger manual review queues (+8 days).</p>
+</div>
+</div>
+<div class="p-md border border-outline-variant rounded flex items-start gap-md">
+<span class="material-symbols-outlined text-secondary">public</span>
+<div>
+<p class="font-semibold text-body-sm">Regional Load: High</p>
+<p class="text-body-sm text-on-surface-variant">Toronto consulate processing current peak volumes.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: Document Readiness -->
+<section class="mb-xl">
+<div class="bg-white border border-outline-variant rounded overflow-hidden">
+<div class="p-lg bg-surface-container-low flex justify-between items-center border-b border-outline-variant">
+<h4 class="text-label-caps text-on-surface-variant">DOCUMENT READINESS MATRIX</h4>
+<div class="flex items-center gap-md">
+<span class="text-body-sm font-bold"> Readiness Score: <span class="text-on-tertiary-container">68/100</span></span>
+<div class="w-32 h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-on-tertiary-container w-[68%]"></div>
+</div>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-white border-b border-outline-variant">
+<th class="px-lg py-md text-label-caps text-on-surface-variant">DOCUMENT NAME</th>
+<th class="px-lg py-md text-label-caps text-on-surface-variant">STATUS</th>
+<th class="px-lg py-md text-label-caps text-on-surface-variant">IMPORTANCE</th>
+<th class="px-lg py-md text-label-caps text-on-surface-variant">RISK IMPACT</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Identity -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="px-lg py-md">
+<div class="font-semibold text-body-sm">Valid Passport Copy</div>
+<div class="text-[10px] text-on-surface-variant">Identity Group</div>
+</td>
+<td class="px-lg py-md">
+<span class="bg-secondary-container/20 text-secondary text-[10px] px-2 py-0.5 rounded-full font-bold">AVAILABLE</span>
+</td>
+<td class="px-lg py-md text-body-sm">Essential</td>
+<td class="px-lg py-md"><span class="material-symbols-outlined text-secondary">check_circle</span></td>
+</tr>
+<!-- Financial -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="px-lg py-md">
+<div class="font-semibold text-body-sm">Last 6 Months Salary Slips</div>
+<div class="text-[10px] text-on-surface-variant">Financial Group</div>
+</td>
+<td class="px-lg py-md">
+<span class="bg-error-container/20 text-error text-[10px] px-2 py-0.5 rounded-full font-bold">MISSING</span>
+</td>
+<td class="px-lg py-md text-body-sm">Critical</td>
+<td class="px-lg py-md"><span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">error</span></td>
+</tr>
+<!-- Sponsor -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="px-lg py-md">
+<div class="font-semibold text-body-sm">Sponsor Proof of Funds</div>
+<div class="text-[10px] text-on-surface-variant">Employment/Sponsor</div>
+</td>
+<td class="px-lg py-md">
+<span class="bg-tertiary-container/20 text-on-tertiary-container text-[10px] px-2 py-0.5 rounded-full font-bold">PENDING</span>
+</td>
+<td class="px-lg py-md text-body-sm">High</td>
+<td class="px-lg py-md"><span class="material-symbols-outlined text-on-tertiary-container">pending</span></td>
+</tr>
+<!-- Support -->
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="px-lg py-md">
+<div class="font-semibold text-body-sm">Cover Letter (Drafted)</div>
+<div class="text-[10px] text-on-surface-variant">Support Group</div>
+</td>
+<td class="px-lg py-md">
+<span class="bg-secondary-container/20 text-secondary text-[10px] px-2 py-0.5 rounded-full font-bold">AVAILABLE</span>
+</td>
+<td class="px-lg py-md text-body-sm">Medium</td>
+<td class="px-lg py-md"><span class="material-symbols-outlined text-secondary">check_circle</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- Section 5: Improvement Recommendations -->
+<section class="mb-xl">
+<h4 class="text-label-caps text-on-surface-variant mb-lg">IMPROVEMENT RECOMMENDATIONS</h4>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+<div class="p-lg border border-outline-variant bg-white rounded flex gap-md items-start group hover:border-error transition-colors">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">upload_file</span>
+<div>
+<div class="flex items-center gap-sm mb-xs">
+<h5 class="font-bold text-body-md">Upload Salary Slips</h5>
+<span class="text-[10px] bg-error-container text-error px-2 py-0.5 rounded font-bold">HIGH PRIORITY</span>
+</div>
+<p class="text-body-sm text-on-surface-variant mb-md">Missing 3 recent months of payroll evidence. Crucial for financial admissibility.</p>
+<button class="text-primary font-bold text-body-sm flex items-center gap-xs group-hover:underline" onclick="alert('Redirecting to Document upload...')">Action <span class="material-symbols-outlined text-sm">arrow_forward</span></button>
+</div>
+</div>
+<div class="p-lg border border-outline-variant bg-white rounded flex gap-md items-start group hover:border-error transition-colors">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<div>
+<div class="flex items-center gap-sm mb-xs">
+<h5 class="font-bold text-body-md">Add Sponsor Proof</h5>
+<span class="text-[10px] bg-error-container text-error px-2 py-0.5 rounded font-bold">HIGH PRIORITY</span>
+</div>
+<p class="text-body-sm text-on-surface-variant mb-md">Certified bank statement from sponsor required to mitigate low applicant balance.</p>
+<button class="text-primary font-bold text-body-sm flex items-center gap-xs group-hover:underline" onclick="alert('Redirecting to Sponsor upload...')">Action <span class="material-symbols-outlined text-sm">arrow_forward</span></button>
+</div>
+</div>
+<div class="p-lg border border-outline-variant bg-white rounded flex gap-md items-start group hover:border-on-tertiary-container transition-colors">
+<span class="material-symbols-outlined text-on-tertiary-container">edit_document</span>
+<div>
+<div class="flex items-center gap-sm mb-xs">
+<h5 class="font-bold text-body-md">Refine Cover Letter</h5>
+<span class="text-[10px] bg-tertiary-container text-on-tertiary-container px-2 py-0.5 rounded font-bold">MEDIUM</span>
+</div>
+<p class="text-body-sm text-on-surface-variant mb-md">Better articulation of home ties will help mitigate refusal history impact.</p>
+<button class="text-primary font-bold text-body-sm flex items-center gap-xs group-hover:underline" onclick="alert('Redirecting to Cover Letter tool...')">Action <span class="material-symbols-outlined text-sm">arrow_forward</span></button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 6: Alternative Destinations -->
+<section class="mb-xl">
+<h4 class="text-label-caps text-on-surface-variant mb-lg">ALTERNATIVE DESTINATIONS (HIGH FEASIBILITY)</h4>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+<div class="bg-white border border-outline-variant rounded overflow-hidden hover:shadow-lg transition-all group">
+<div class="h-40 bg-cover bg-center" data-alt="Dubai skyline." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBY5Gtvxz2qice4iYqpYPWHXLXU9u-DY33tb9I8QzVg5o_yFljh7xEOJjz0q_G5joV2yzZifum55lNFyOvdKMkogkyObd4JwmRIvcoJsVGDgGTbBa_jQ_ohWk7rAC-BqQFFzS5zWHjwvVniCf6GEPbmQWsI4i9u7xcOrxJLLm9LLUyyf2hsqndVL7kYXoqgdPvLmHGelgz9j2bW1vOZ-C5OOcTI1XAwBCxBkLJmSec_p_Rl0IeEobilwWzerOpwwnVhtE8L9TefYQg')"></div>
+<div class="p-lg">
+<div class="flex justify-between items-center mb-sm">
+<h5 class="font-bold text-headline-md">UAE</h5>
+<span class="text-secondary font-bold text-headline-md">84%</span>
+</div>
+<p class="text-body-sm text-on-surface-variant mb-md">Optimal fit for current financial documentation and travel history profile.</p>
+<ul class="space-y-xs">
+<li class="flex items-center gap-sm text-body-sm"><span class="material-symbols-outlined text-sm text-secondary">check</span> 3-Day E-Visa processing</li>
+<li class="flex items-center gap-sm text-body-sm"><span class="material-symbols-outlined text-sm text-secondary">check</span> Lower financial thresholds</li>
+</ul>
+</div>
+</div>
+<div class="bg-white border border-outline-variant rounded overflow-hidden hover:shadow-lg transition-all group">
+<div class="h-40 bg-cover bg-center" data-alt="Thailand." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDf8z0M1TqyG6XbaD0wETic3ygs1MGah_kWYTCy-ZyX362saDy3bxvWA8EiX5R4iEdMAjL8UkMSpWzVurP3tQUlDsLLB9OlxKBc0wA47s640eB6vMZ1nqsri9stZDsq0npkJr8-O7psDyydrE4YJeE8oZZPHMhi41Nkze6YYOSU-F01mNsAapTfOZuk7nan_YI48I1hHdf_VzeDkmOg2gIamwvy7CIWigNvSuxIz2vtiGtRMD09Xo-J1k1X4AoGRD5-hp-M2dYnIwQ')"></div>
+<div class="p-lg">
+<div class="flex justify-between items-center mb-sm">
+<h5 class="font-bold text-headline-md">Thailand</h5>
+<span class="text-secondary font-bold text-headline-md">80%</span>
+</div>
+<p class="text-body-sm text-on-surface-variant mb-md">High approval rate for previous refusal cases in South Asian demographics.</p>
+<ul class="space-y-xs">
+<li class="flex items-center gap-sm text-body-sm"><span class="material-symbols-outlined text-sm text-secondary">check</span> VOA availability</li>
+<li class="flex items-center gap-sm text-body-sm"><span class="material-symbols-outlined text-sm text-secondary">check</span> Document flexibility</li>
+</ul>
+</div>
+</div>
+<div class="bg-white border border-outline-variant rounded overflow-hidden hover:shadow-lg transition-all group">
+<div class="h-40 bg-cover bg-center" data-alt="Petronas towers." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBrPygT1hX7JyWf-uvp6XN9GRXDL_pBzreUs8vG9OLnjfarUPJknHrXB3Al64RIReiN4ZHuvnl6aAWpsFLDwjyV7qux-MOawqf79JfvBLu1SyVJXT9GnGQqYihtN6UG4OVBvXsaB0f2I9i2sdQ3MVryD11m58_7UQYKg0uoWj-gfGWJUZbs0qXksfZkYxcbZSGVusmW8wL8rg_MKHT0PShyzFFi7rsCSOa1MQVeKi-MPZfW44bpA1blsSfB_MrV9rx4-nZ7McgzMqk')"></div>
+<div class="p-lg">
+<div class="flex justify-between items-center mb-sm">
+<h5 class="font-bold text-headline-md">Malaysia</h5>
+<span class="text-secondary font-bold text-headline-md">77%</span>
+</div>
+<p class="text-body-sm text-on-surface-variant mb-md">Strong alternative for applicants with stable employment but lower liquid assets.</p>
+<ul class="space-y-xs">
+<li class="flex items-center gap-sm text-body-sm"><span class="material-symbols-outlined text-sm text-secondary">check</span> Digital nomad friendly</li>
+<li class="flex items-center gap-sm text-body-sm"><span class="material-symbols-outlined text-sm text-secondary">check</span> Fast track approval</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 7: Destination Suitability Comparison -->
+<section class="mb-xl">
+<div class="bg-white border border-outline-variant rounded overflow-hidden">
+<div class="p-lg border-b border-outline-variant">
+<h4 class="text-label-caps text-on-surface-variant">SUITABILITY MATRIX COMPARISON</h4>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="px-lg py-md text-label-caps text-on-surface-variant">DESTINATION</th>
+<th class="px-lg py-md text-label-caps text-on-surface-variant">FINANCIAL FIT</th>
+<th class="px-lg py-md text-label-caps text-on-surface-variant">DOC COMPLEXITY</th>
+<th class="px-lg py-md text-label-caps text-on-surface-variant">APPROVAL PROB.</th>
+<th class="px-lg py-md text-label-caps text-on-surface-variant">SPEED</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr>
+<td class="px-lg py-md font-bold">Canada (Current)</td>
+<td class="px-lg py-md text-error">Low</td>
+<td class="px-lg py-md">High</td>
+<td class="px-lg py-md text-error">28%</td>
+<td class="px-lg py-md">Slow</td>
+</tr>
+<tr class="bg-secondary-container/5">
+<td class="px-lg py-md font-bold">UAE</td>
+<td class="px-lg py-md text-secondary">Optimal</td>
+<td class="px-lg py-md">Low</td>
+<td class="px-lg py-md text-secondary font-bold">84%</td>
+<td class="px-lg py-md">Instant</td>
+</tr>
+<tr>
+<td class="px-lg py-md font-bold">Thailand</td>
+<td class="px-lg py-md text-secondary">High</td>
+<td class="px-lg py-md">Minimal</td>
+<td class="px-lg py-md text-secondary font-bold">80%</td>
+<td class="px-lg py-md">Fast</td>
+</tr>
+<tr>
+<td class="px-lg py-md font-bold">Malaysia</td>
+<td class="px-lg py-md">Moderate</td>
+<td class="px-lg py-md">Medium</td>
+<td class="px-lg py-md font-bold">77%</td>
+<td class="px-lg py-md">Moderate</td>
+</tr>
+<tr>
+<td class="px-lg py-md font-bold">Singapore</td>
+<td class="px-lg py-md text-error">Low</td>
+<td class="px-lg py-md">High</td>
+<td class="px-lg py-md text-on-tertiary-container font-bold">52%</td>
+<td class="px-lg py-md">Medium</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- Section 8: Consultant Summary & Actions -->
+<section class="mb-xl">
+<div class="bg-primary-container text-on-primary-fixed p-lg rounded-xl flex flex-col md:flex-row gap-lg items-center">
+<div class="flex-1">
+<h4 class="text-label-caps text-on-primary-container mb-sm">CONSULTANT SUMMARY</h4>
+<p class="text-body-lg mb-0 text-white/90">
+                        "The current application is moderately prepared but structurally weak due to missing core financial evidence. I recommend holding the Canada submission for 14 days while we source the salary slips and a stronger sponsor letter. Alternatively, suggest a pivot to UAE to secure an immediate positive travel history marker."
+                    </p>
+</div>
+<div class="flex gap-sm w-full md:w-auto">
+<button class="flex-1 md:flex-none border border-outline-variant px-lg py-md rounded text-white font-bold hover:bg-white/10 transition-colors" onclick="alert('Report marked as reviewed!')">
+                        Mark Reviewed
+                    </button>
+<button class="flex-1 md:flex-none bg-white text-primary-container px-lg py-md rounded font-bold hover:bg-white/90 transition-colors" onclick="alert('Report successfully sent to applicant!')">
+                        Send to Applicant
+                    </button>
+</div>
+</div>
+</section>
+</main>
+<script>
+        // Micro-interaction for Table Rows
+        document.querySelectorAll('tr').forEach(row => {
+            row.addEventListener('click', () => {
+                row.classList.toggle('bg-surface-container-low');
+            });
+        });
+
+        // Simulating some dynamic data updates
+        setInterval(() => {
+            const riskValue = document.querySelector('.font-display-lg');
+            if (riskValue) {
+                // Subtle visual flicker effect to simulate real-time data monitoring
+                riskValue.classList.add('opacity-80');
+                setTimeout(() => riskValue.classList.remove('opacity-80'), 100);
+            }
+        }, 5000);
+    </script>
+    <script>
+        function scoreColor(score) {
+            if (score >= 75) return { text: 'text-secondary', bg: 'bg-secondary-container', ring: 'text-secondary' };
+            if (score >= 50) return { text: 'text-on-tertiary-container', bg: 'bg-tertiary-container/20', ring: 'text-on-tertiary-container' };
+            return { text: 'text-error', bg: 'bg-error-container', ring: 'text-error' };
+        }
+
+        function renderAnalysis(record) {
+            const a = record.data.analysis || {};
+            const c = scoreColor(a.risk_score || 0);
+            const circumference = 553;
+            const offset = Math.round(circumference * (1 - (a.risk_score || 0) / 100));
+
+            const categoryRows = Object.entries(a.category_scores || {}).map(([key, val]) => {
+                const label = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                const cc = scoreColor(val);
+                return `<div class="mb-md">
+                    <div class="flex justify-between text-body-sm mb-xs"><span class="font-medium">${label}</span><span class="font-bold ${cc.text}">${val}/100</span></div>
+                    <div class="w-full bg-surface-container-highest rounded-full h-2"><div class="${cc.bg} h-2 rounded-full" style="width:${val}%; background-color:currentColor;" class="${cc.text}"></div></div>
+                </div>`;
+            }).join('');
+
+            const flagsList = (a.flags || []).map(f =>
+                `<div class="flex items-start gap-sm p-sm bg-error-container/10 rounded border-l-4 border-error mb-sm">
+                    <span class="material-symbols-outlined text-error text-[18px]">flag</span>
+                    <span class="text-body-sm">${f}</span>
+                </div>`).join('') || '<p class="text-body-sm text-on-surface-variant">No major risk flags detected.</p>';
+
+            const recsList = (a.recommendations || []).map(r =>
+                `<li class="flex items-start gap-sm mb-sm"><span class="material-symbols-outlined text-secondary text-[18px]">check_circle</span><span class="text-body-sm">${r}</span></li>`
+            ).join('');
+
+            const destList = (a.destination_suggestions || []).map(d =>
+                `<div class="flex justify-between items-center p-sm border-b border-outline-variant/50">
+                    <div><p class="font-semibold text-body-sm">${d.country} - ${d.visa_type}</p><p class="text-[11px] text-on-surface-variant">${d.notes}</p></div>
+                    <span class="font-bold text-secondary text-body-sm">${d.match_score}/100</span>
+                </div>`).join('');
+
+            const delay = a.delay_estimate || {};
+
+            document.getElementById('mainContent').innerHTML = `
+                <header class="flex flex-col md:flex-row justify-between items-start md:items-end gap-lg mb-xl">
+                    <div>
+                        <h2 class="font-headline-lg text-headline-lg text-primary mb-xs">Visa Analysis Report</h2>
+                        <p class="text-body-lg text-on-surface-variant">AI-assisted assessment for ${record.destination_country || 'your destination'} (${record.visa_type || 'visa'}).</p>
+                        <div class="flex flex-wrap gap-sm mt-md">
+                            <span class="bg-surface-container-high px-sm py-1 rounded text-body-sm font-medium border border-outline-variant">ID: VL-${record.id}</span>
+                            <span class="bg-surface-container-high px-sm py-1 rounded text-body-sm font-medium border border-outline-variant">${record.full_name || 'Applicant'}</span>
+                            <span class="bg-surface-container-high px-sm py-1 rounded text-body-sm font-medium border border-outline-variant">Dest: ${record.destination_country || '-'}</span>
+                            <span class="bg-surface-container-high px-sm py-1 rounded text-body-sm font-medium border border-outline-variant">Visa: ${record.visa_type || '-'}</span>
+                            <span class="bg-surface-container-high px-sm py-1 rounded text-body-sm font-medium border border-outline-variant">${a.status_label || ''}</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-sm">
+                        <button class="bg-white border border-outline-variant px-md py-sm rounded flex items-center gap-sm text-body-sm font-semibold hover:bg-surface-container-low transition-colors" onclick="window.location.href='delay_estimates.html?id=${record.id}'"><span class="material-symbols-outlined">schedule</span> Delay Estimate</button>
+                        <button class="bg-white border border-outline-variant px-md py-sm rounded flex items-center gap-sm text-body-sm font-semibold hover:bg-surface-container-low transition-colors" onclick="window.location.href='documents.html?id=${record.id}'"><span class="material-symbols-outlined">description</span> Documents</button>
+                        <button class="bg-primary text-on-primary px-md py-sm rounded flex items-center gap-sm text-body-sm font-semibold hover:opacity-90 transition-opacity" onclick="window.location.href='form.html'"><span class="material-symbols-outlined">refresh</span> New Assessment</button>
+                    </div>
+                </header>
+
+                <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg mb-xl">
+                    <div class="bg-white p-lg border border-outline-variant rounded flex flex-col justify-between">
+                        <span class="text-label-caps text-on-surface-variant">RISK SCORE</span>
+                        <h3 class="font-headline-md text-headline-md ${c.text} mt-sm">${a.risk_score}/100</h3>
+                        <p class="text-body-sm text-on-surface-variant">${a.status_label}</p>
+                    </div>
+                    <div class="bg-white p-lg border border-outline-variant rounded flex flex-col justify-between">
+                        <span class="text-label-caps text-on-surface-variant">SUCCESS PROBABILITY</span>
+                        <h3 class="font-headline-md text-headline-md mt-sm">${a.success_probability}/100</h3>
+                        <p class="text-body-sm text-on-surface-variant">Estimated approval likelihood</p>
+                    </div>
+                    <div class="bg-white p-lg border border-outline-variant rounded flex flex-col justify-between">
+                        <span class="text-label-caps text-on-surface-variant">DELAY WINDOW</span>
+                        <h3 class="font-headline-md text-headline-md mt-sm">${delay.estimated_min_days ?? '-'}–${delay.estimated_max_days ?? '-'} Days</h3>
+                        <p class="text-body-sm text-on-surface-variant">${delay.is_peak_season ? 'Peak season selected' : 'Standard season'}</p>
+                    </div>
+                    <div class="bg-white p-lg border border-outline-variant rounded flex flex-col justify-between">
+                        <span class="text-label-caps text-on-surface-variant">BEST ALT. MATCH</span>
+                        <h3 class="font-headline-md text-headline-md mt-sm">${a.destination_suggestions && a.destination_suggestions[0] ? a.destination_suggestions[0].country + ' (' + a.destination_suggestions[0].match_score + '/100)' : '-'}</h3>
+                        <p class="text-body-sm text-on-surface-variant">Higher/comparable success profile</p>
+                    </div>
+                </section>
+
+                <section class="mb-xl">
+                    <div class="bg-white border border-outline-variant rounded p-lg">
+                        <h4 class="text-label-caps text-on-surface-variant mb-md">APPLICATION OVERVIEW</h4>
+                        <p class="font-body-lg text-body-lg text-on-surface leading-relaxed whitespace-pre-line">${a.narrative || ''}</p>
+                    </div>
+                </section>
+
+                <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg mb-xl">
+                    <div class="lg:col-span-7 bg-white border border-outline-variant rounded p-lg">
+                        <h4 class="text-label-caps text-on-surface-variant mb-lg">RISK PROFILING BY CATEGORY</h4>
+                        ${categoryRows}
+                    </div>
+                    <div class="lg:col-span-5 bg-white border border-outline-variant rounded p-lg">
+                        <h4 class="text-label-caps text-on-surface-variant mb-lg">RISK FLAGS</h4>
+                        ${flagsList}
+                    </div>
+                </section>
+
+                <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg mb-xl">
+                    <div class="lg:col-span-7 bg-white border border-outline-variant rounded p-lg">
+                        <h4 class="text-label-caps text-on-surface-variant mb-lg">RECOMMENDATIONS</h4>
+                        <ul>${recsList}</ul>
+                    </div>
+                    <div class="lg:col-span-5 bg-white border border-outline-variant rounded p-lg">
+                        <h4 class="text-label-caps text-on-surface-variant mb-md">DESTINATION SUITABILITY</h4>
+                        <p class="text-body-sm text-on-surface-variant mb-md">${a.destination_commentary || ''}</p>
+                        ${destList}
+                    </div>
+                </section>
+            `;
+        }
+
+        async function loadAnalysis() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id') || VisaLensForm.getCurrentApplicationId();
+
+            if (!VisaLensAPI.isLoggedIn()) {
+                window.location.href = 'login.html?redirect=analysis_result.html';
+                return;
+            }
+            if (!id) {
+                document.getElementById('mainContent').innerHTML = `
+                    <div class="bg-white border border-outline-variant rounded p-xl text-center max-w-xl mx-auto mt-xl">
+                        <h2 class="font-headline-md text-headline-md mb-md">No analysis yet</h2>
+                        <p class="text-on-surface-variant mb-lg">Complete the visa application form to generate your first risk analysis report.</p>
+                        <button class="bg-primary text-on-primary px-lg py-md rounded font-bold" onclick="window.location.href='form.html'">Start Assessment</button>
+                    </div>`;
+                return;
+            }
+            try {
+                const record = await VisaLensAPI.getApplication(id);
+                VisaLensForm.setCurrentApplicationId(record.id);
+                renderAnalysis(record);
+            } catch (err) {
+                document.getElementById('mainContent').innerHTML = `<div class="bg-error-container text-on-error-container p-lg rounded">Could not load analysis: ${err.message}</div>`;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadAnalysis);
+    </script>
+<script src="assets/js/layout.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => VisaLensLayout.mount('analysis'));</script>
+</body></html>

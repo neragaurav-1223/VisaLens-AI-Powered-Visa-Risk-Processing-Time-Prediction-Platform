@@ -1,0 +1,491 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+
+    <script>
+        function checkAuth() {
+            try {
+                const isLoggedIn = !!localStorage.getItem('visalens_token');
+                if (!isLoggedIn) {
+                    const currentPage = window.location.pathname.split('/').pop() || 'home.html';
+                    window.location.href = 'login.html?redirect=' + encodeURIComponent(currentPage);
+                }
+            } catch (e) {
+                console.warn("Auth check failed", e);
+            }
+        }
+        checkAuth();
+    </script>
+
+
+    
+
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>VisaLens | Saved Applications</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="assets/js/tailwind-config.js"></script>
+<style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .data-card {
+            transition: box-shadow 0.2s ease, border-left-color 0.2s ease;
+            border-left: 2px solid transparent;
+        }
+        .data-card:hover {
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.1);
+        }
+        .data-card.hover-primary:hover { border-left-color: #000000; }
+        .data-card.hover-error:hover { border-left-color: #ba1a1a; }
+        .data-card.hover-secondary:hover { border-left-color: #006c49; }
+        
+        .bar-chart-fill {
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Conic gradient for pie chart */
+        .pie-chart {
+            background: conic-gradient(
+                #ba1a1a 0% 15%, /* High Risk */
+                #ffb95f 15% 40%, /* Medium Risk */
+                #006c49 40% 100% /* Low Risk */
+            );
+            border-radius: 50%;
+        }
+    </style>
+<script src="assets/js/app.js"></script>
+</head>
+<body class="bg-background text-on-surface font-body-md min-h-screen flex">
+<!-- Shared sidebar (rendered by assets/js/layout.js so every page matches) -->
+<div id="visalensSidebar"></div>
+<!-- Main Content Area -->
+<div class="flex-1 md:ml-64 pt-16 md:pt-0 flex flex-col min-h-screen">
+<!-- Dashboard Canvas -->
+<main class="flex-1 p-md md:p-lg lg:p-gutter max-w-container-max mx-auto w-full space-y-gutter" id="mainContent">
+<!-- Demo Mode Banner (shown only via Home's "View Demo Dashboard" link) -->
+<div class="hidden bg-primary-container text-on-primary-container border border-primary/30 rounded-lg px-md py-sm flex items-center gap-sm" id="demoModeBanner">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+<span class="font-body-sm text-body-sm">You're viewing a <strong>sample dashboard</strong> with illustrative data. <a class="underline font-bold" href="saved_applications.html">Go to your real saved applications →</a></span>
+</div>
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-md mb-xl">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface mb-xs">Global Intelligence Overview</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Real-time metrics and risk analysis for current caseload.</p>
+</div>
+<div class="flex items-center gap-sm">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg px-md py-sm flex items-center gap-sm shadow-sm">
+<span class="material-symbols-outlined text-outline text-[20px]">calendar_today</span>
+<span class="font-data-mono text-data-mono text-on-surface">Last 30 Days</span>
+</div>
+<button class="bg-primary text-on-primary rounded-lg px-md py-sm font-label-caps text-label-caps flex items-center gap-sm hover:opacity-90 shadow-sm" onclick="alert('Report exported successfully!')">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                        Export Report
+                    </button>
+</div>
+</div>
+<!-- Summary Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md data-card hover-primary">
+<div class="flex justify-between items-start mb-md">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Total Applications</span>
+<span class="material-symbols-outlined text-outline">description</span>
+</div>
+<div class="flex items-baseline gap-sm">
+<span class="font-display-lg text-display-lg text-on-surface">2,481</span>
+<span class="font-data-mono text-data-mono text-secondary flex items-center"><span class="material-symbols-outlined text-[16px]">arrow_upward</span> 12%</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md data-card hover-error">
+<div class="flex justify-between items-start mb-md">
+<span class="font-label-caps text-label-caps text-on-surface-variant">High-Risk Cases</span>
+<span class="material-symbols-outlined text-error">warning</span>
+</div>
+<div class="flex items-baseline gap-sm">
+<span class="font-display-lg text-display-lg text-on-surface">142</span>
+<span class="font-data-mono text-data-mono text-error flex items-center"><span class="material-symbols-outlined text-[16px]">arrow_upward</span> 4%</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md data-card hover-primary">
+<div class="flex justify-between items-start mb-md">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Avg Delay Estimate</span>
+<span class="material-symbols-outlined text-outline">schedule</span>
+</div>
+<div class="flex items-baseline gap-sm">
+<span class="font-display-lg text-display-lg text-on-surface">14<span class="font-headline-md text-headline-md text-on-surface-variant ml-xs">days</span></span>
+<span class="font-data-mono text-data-mono text-outline flex items-center">Stable</span>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md data-card hover-secondary">
+<div class="flex justify-between items-start mb-md">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Avg Readiness Score</span>
+<span class="material-symbols-outlined text-secondary">verified</span>
+</div>
+<div class="flex items-baseline gap-sm">
+<span class="font-display-lg text-display-lg text-on-surface">88<span class="font-headline-md text-headline-md text-on-surface-variant ml-xs">/100</span></span>
+<span class="font-data-mono text-data-mono text-secondary flex items-center"><span class="material-symbols-outlined text-[16px]">arrow_upward</span> 2pts</span>
+</div>
+</div>
+</div>
+<!-- Bento Grid - Charts Row 1 -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-md">
+<!-- Bar Chart: Country-wise -->
+<div class="lg:col-span-2 bg-surface-container-lowest border border-outline-variant rounded-lg p-md lg:p-lg flex flex-col shadow-sm">
+<div class="flex justify-between items-center mb-lg">
+<h3 class="font-headline-md text-headline-md text-on-surface">Application Volume by Origin</h3>
+<button class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined">more_horiz</span></button>
+</div>
+<div class="flex-1 flex items-end gap-sm md:gap-md mt-auto h-48 border-b border-outline-variant pb-xs relative">
+<!-- Y-Axis labels (simulated) -->
+<div class="absolute left-0 top-0 bottom-0 flex flex-col justify-between text-on-surface-variant font-data-mono text-data-mono text-[10px] w-8">
+<span>1k</span>
+<span>500</span>
+<span>0</span>
+</div>
+<div class="flex-1 flex items-end gap-sm md:gap-md ml-10 h-full">
+<!-- Bars -->
+<div class="flex-1 flex flex-col items-center gap-sm group">
+<div class="w-full bg-primary-fixed-dim group-hover:bg-primary rounded-t-sm h-[80%] bar-chart-fill relative">
+<div class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-inverse-surface text-on-tertiary px-sm py-xs rounded text-[10px] font-data-mono whitespace-nowrap transition-opacity">800</div>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px] truncate w-full text-center">IND</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-sm group">
+<div class="w-full bg-primary-fixed-dim group-hover:bg-primary rounded-t-sm h-[65%] bar-chart-fill relative">
+<div class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-inverse-surface text-on-tertiary px-sm py-xs rounded text-[10px] font-data-mono whitespace-nowrap transition-opacity">650</div>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px] truncate w-full text-center">CHN</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-sm group">
+<div class="w-full bg-primary-fixed-dim group-hover:bg-primary rounded-t-sm h-[40%] bar-chart-fill relative">
+<div class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-inverse-surface text-on-tertiary px-sm py-xs rounded text-[10px] font-data-mono whitespace-nowrap transition-opacity">400</div>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px] truncate w-full text-center">BRA</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-sm group">
+<div class="w-full bg-primary-fixed-dim group-hover:bg-primary rounded-t-sm h-[55%] bar-chart-fill relative">
+<div class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-inverse-surface text-on-tertiary px-sm py-xs rounded text-[10px] font-data-mono whitespace-nowrap transition-opacity">550</div>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px] truncate w-full text-center">NGA</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-sm group">
+<div class="w-full bg-primary-fixed-dim group-hover:bg-primary rounded-t-sm h-[30%] bar-chart-fill relative">
+<div class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-inverse-surface text-on-tertiary px-sm py-xs rounded text-[10px] font-data-mono whitespace-nowrap transition-opacity">300</div>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px] truncate w-full text-center">MEX</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-sm group">
+<div class="w-full bg-primary-fixed-dim group-hover:bg-primary rounded-t-sm h-[20%] bar-chart-fill relative">
+<div class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-inverse-surface text-on-tertiary px-sm py-xs rounded text-[10px] font-data-mono whitespace-nowrap transition-opacity">200</div>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px] truncate w-full text-center">PHL</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Pie Chart: Risk Distribution -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md lg:p-lg flex flex-col shadow-sm">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-lg">Risk Stratification</h3>
+<div class="flex-1 flex items-center justify-center relative">
+<div class="w-40 h-40 pie-chart shadow-inner"></div>
+<!-- Inner circle to make it a donut chart -->
+<div class="absolute inset-0 m-auto w-24 h-24 bg-surface-container-lowest rounded-full flex items-center justify-center flex-col">
+<span class="font-display-lg text-display-lg text-on-surface text-[24px] leading-none">2.4k</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">Total</span>
+</div>
+</div>
+<div class="mt-lg grid grid-cols-3 gap-xs">
+<div class="flex flex-col items-center">
+<div class="flex items-center gap-xs mb-xs">
+<div class="w-2 h-2 rounded-full bg-error"></div>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">High</span>
+</div>
+<span class="font-data-mono text-data-mono">15%</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="flex items-center gap-xs mb-xs">
+<div class="w-2 h-2 rounded-full bg-tertiary-fixed-dim"></div>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">Med</span>
+</div>
+<span class="font-data-mono text-data-mono">25%</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="flex items-center gap-xs mb-xs">
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">Low</span>
+</div>
+<span class="font-data-mono text-data-mono">60%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bento Grid - Row 2 -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-md">
+<!-- Frequency: Missing Documents -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md lg:p-lg shadow-sm">
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-headline-md text-headline-md text-on-surface text-[18px]">Missing Documents Frequency</h3>
+<span class="material-symbols-outlined text-outline">description</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-lg">Top factors impacting readiness scores.</p>
+<div class="space-y-md">
+<!-- Item 1 -->
+<div>
+<div class="flex justify-between font-label-caps text-label-caps mb-xs">
+<span class="text-on-surface">Proof of Funds</span>
+<span class="font-data-mono text-on-surface-variant">42%</span>
+</div>
+<div class="w-full bg-surface-container-high rounded-full h-1.5">
+<div class="bg-error h-1.5 rounded-full" style="width: 42%"></div>
+</div>
+</div>
+<!-- Item 2 -->
+<div>
+<div class="flex justify-between font-label-caps text-label-caps mb-xs">
+<span class="text-on-surface">Employer Letter</span>
+<span class="font-data-mono text-on-surface-variant">28%</span>
+</div>
+<div class="w-full bg-surface-container-high rounded-full h-1.5">
+<div class="bg-tertiary-fixed-dim h-1.5 rounded-full" style="width: 28%"></div>
+</div>
+</div>
+<!-- Item 3 -->
+<div>
+<div class="flex justify-between font-label-caps text-label-caps mb-xs">
+<span class="text-on-surface">Tax Transcripts (2 Yrs)</span>
+<span class="font-data-mono text-on-surface-variant">15%</span>
+</div>
+<div class="w-full bg-surface-container-high rounded-full h-1.5">
+<div class="bg-primary-fixed-dim h-1.5 rounded-full" style="width: 15%"></div>
+</div>
+</div>
+<!-- Item 4 -->
+<div>
+<div class="flex justify-between font-label-caps text-label-caps mb-xs">
+<span class="text-on-surface">Valid Passport Copy</span>
+<span class="font-data-mono text-on-surface-variant">8%</span>
+</div>
+<div class="w-full bg-surface-container-high rounded-full h-1.5">
+<div class="bg-primary-fixed-dim h-1.5 rounded-full" style="width: 8%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Most Recommended Countries -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md lg:p-lg shadow-sm flex flex-col">
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-headline-md text-headline-md text-on-surface text-[18px]">Route Recommendations</h3>
+<span class="material-symbols-outlined text-outline">flight_takeoff</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-lg">Highest success probability based on current global parameters.</p>
+<div class="grid grid-cols-2 gap-sm flex-1">
+<div class="relative rounded-lg overflow-hidden border border-outline-variant group cursor-pointer">
+<div class="absolute inset-0 bg-cover bg-center transition-transform group-hover:scale-105" data-alt="A highly detailed aerial view of a sleek, modern Canadian cityscape (like Toronto or Vancouver) at dusk. The scene is rendered with ultra-realistic architectural precision, emphasizing clean lines, illuminated glass skyscrapers, and a sophisticated, cool-toned color palette. The aesthetic is corporate, authoritative, and data-driven." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDFoWRF-uXuao90jwTwXkMsjUqKkpRhNzG6MI71pG0k0MqodcEB5llXyOCMdVliQ0PBjvCyK1o3vTEFJNiyTzCgypUBEP8y-BrFsRH3Aczbeme2IVqfVPVaNoA9c9v7cRWgtrT9xRBVIiC8zPKHceDilF6tXC1KdA-wqaMnG5gkRd4Vrf6edDGmAboF1gjEQYZphbaHdRKWrLeW4ilNzRA_THkdEVvw7qe1deAP9zh77Y1Nyg1byZhEf42vfT6dQMFMdWOP9N1Q-Bg')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-sm">
+<span class="font-label-caps text-label-caps text-on-primary">Canada</span>
+<div class="flex items-center gap-xs mt-xs">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-data-mono text-data-mono text-on-primary text-[10px]">94% Success</span>
+</div>
+</div>
+</div>
+<div class="relative rounded-lg overflow-hidden border border-outline-variant group cursor-pointer">
+<div class="absolute inset-0 bg-cover bg-center transition-transform group-hover:scale-105" data-alt="A striking architectural perspective of a futuristic office building in a major European tech hub, perhaps Berlin or Amsterdam. The composition relies on stark geometric forms, deep shadows, and pristine white surfaces, accented by minimal ambient lighting. The mood is highly professional, conveying precision and technological foresight." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBiWv36TuwC27DyyzwK--A2pIyvCz8ShzyJWbAusFbeQJwQkwziCGpkcY-60fP4xSKcfpqhvLuMTU-Nzf_3d2sQQkcgVCDqe-BuCbxLK6VK4W77jsK0FozZ5ItGTE472HAVipbTCPvKDpS5Mmdyk2_BNI6DSog0pNmYfzC6AB-Ff9DAcy1VPEfYD8kVyZ9Qrnq0c2hsbV-EYS0oaaEsxgsIMF7TZCVYCoyfz_ebV49Rz7n7z0C9xIDL6yRtqIIeb3fllVQRFGcwEgc')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-sm">
+<span class="font-label-caps text-label-caps text-on-primary">Germany</span>
+<div class="flex items-center gap-xs mt-xs">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-data-mono text-data-mono text-on-primary text-[10px]">89% Success</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Tables Section -->
+<div class="space-y-lg">
+<div class="flex justify-between items-end border-b border-outline-variant pb-sm">
+<h2 class="font-headline-md text-headline-md text-on-surface">Application Ledger</h2>
+<div class="flex gap-sm">
+<button class="font-label-caps text-label-caps text-primary border-b-2 border-primary pb-1">Recent</button>
+<button class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary pb-1">High-Risk Flagged</button>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-x-auto shadow-sm">
+<table class="w-full text-left border-collapse min-w-[800px]">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant font-label-caps text-label-caps text-on-surface-variant">
+<th class="p-md font-normal">App ID</th>
+<th class="p-md font-normal">Applicant Name</th>
+<th class="p-md font-normal">Origin → Dest</th>
+<th class="p-md font-normal">Submission</th>
+<th class="p-md font-normal">Risk Level</th>
+<th class="p-md font-normal">Readiness</th>
+<th class="p-md font-normal text-right">Action</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm text-on-surface divide-y divide-outline-variant">
+<tr class="hover:bg-surface-container-highest transition-colors group cursor-pointer" onclick="window.location.href='analysis_result.html'">
+<td class="p-md font-data-mono text-data-mono">#VL-0942A</td>
+<td class="p-md font-bold">Eleanor Vance</td>
+<td class="p-md">USA → GBR</td>
+<td class="p-md text-on-surface-variant">2h ago</td>
+<td class="p-md">
+<span class="inline-flex items-center px-2 py-1 rounded bg-secondary-container text-on-secondary-container font-label-caps text-[10px]">Low Risk</span>
+</td>
+<td class="p-md font-data-mono text-data-mono">98%</td>
+<td class="p-md text-right">
+<button class="text-primary opacity-0 group-hover:opacity-100 transition-opacity"><span class="material-symbols-outlined text-[20px]">chevron_right</span></button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-highest transition-colors group bg-error-container/10 cursor-pointer" onclick="window.location.href='analysis_result.html'">
+<td class="p-md font-data-mono text-data-mono">#VL-0941X</td>
+<td class="p-md font-bold">Marcus Thorne</td>
+<td class="p-md">ZAF → CAN</td>
+<td class="p-md text-on-surface-variant">4h ago</td>
+<td class="p-md">
+<span class="inline-flex items-center px-2 py-1 rounded bg-error-container text-on-error-container font-label-caps text-[10px]">High Risk</span>
+</td>
+<td class="p-md font-data-mono text-data-mono text-error">42%</td>
+<td class="p-md text-right">
+<button class="text-primary opacity-0 group-hover:opacity-100 transition-opacity"><span class="material-symbols-outlined text-[20px]">chevron_right</span></button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-highest transition-colors group cursor-pointer" onclick="window.location.href='analysis_result.html'">
+<td class="p-md font-data-mono text-data-mono">#VL-0940B</td>
+<td class="p-md font-bold">Sarah Jenkins</td>
+<td class="p-md">AUS → JPN</td>
+<td class="p-md text-on-surface-variant">5h ago</td>
+<td class="p-md">
+<span class="inline-flex items-center px-2 py-1 rounded bg-surface-variant text-on-surface-variant font-label-caps text-[10px]">Medium</span>
+</td>
+<td class="p-md font-data-mono text-data-mono">75%</td>
+<td class="p-md text-right">
+<button class="text-primary opacity-0 group-hover:opacity-100 transition-opacity"><span class="material-symbols-outlined text-[20px]">chevron_right</span></button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-highest transition-colors group cursor-pointer" onclick="window.location.href='analysis_result.html'">
+<td class="p-md font-data-mono text-data-mono">#VL-0939C</td>
+<td class="p-md font-bold">David Chen</td>
+<td class="p-md">SGP → USA</td>
+<td class="p-md text-on-surface-variant">1d ago</td>
+<td class="p-md">
+<span class="inline-flex items-center px-2 py-1 rounded bg-secondary-container text-on-secondary-container font-label-caps text-[10px]">Low Risk</span>
+</td>
+<td class="p-md font-data-mono text-data-mono">91%</td>
+<td class="p-md text-right">
+<button class="text-primary opacity-0 group-hover:opacity-100 transition-opacity"><span class="material-symbols-outlined text-[20px]">chevron_right</span></button>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="p-sm text-center border-t border-outline-variant bg-surface-bright">
+<button class="font-label-caps text-label-caps text-primary hover:underline">View All Applications</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+<script>
+    function statusPill(label) {
+        if (label === 'READY') return '<span class="bg-secondary-container text-on-secondary-container px-sm py-1 text-[10px] font-bold rounded">READY</span>';
+        if (label === 'ADVISORY') return '<span class="bg-amber-100 text-amber-800 px-sm py-1 text-[10px] font-bold rounded">ADVISORY</span>';
+        if (label === 'HIGH RISK') return '<span class="bg-red-100 text-red-800 px-sm py-1 text-[10px] font-bold rounded">HIGH RISK</span>';
+        return '<span class="bg-surface-container-high text-on-surface-variant px-sm py-1 text-[10px] font-bold rounded">DRAFT</span>';
+    }
+
+    async function deleteApp(id, ev) {
+        ev.stopPropagation();
+        if (!confirm('Delete this application permanently?')) return;
+        try {
+            await VisaLensAPI.deleteApplication(id);
+            loadApplications();
+        } catch (err) {
+            alert('Could not delete: ' + err.message);
+        }
+    }
+
+    async function loadApplications() {
+        // The "View Demo Dashboard" link on the home page sends people here
+        // with ?demo=1 specifically to see the illustrative sample dashboard
+        // that's already in the page's HTML (fake KPI cards, charts, and
+        // application ledger). Don't fetch real data and overwrite it in
+        // that case - just leave the static demo content on screen.
+        const isDemo = new URLSearchParams(window.location.search).get('demo') === '1';
+        if (isDemo) {
+            const banner = document.getElementById('demoModeBanner');
+            if (banner) banner.classList.remove('hidden');
+            return;
+        }
+        if (!VisaLensAPI.isLoggedIn()) {
+            window.location.href = 'login.html?redirect=saved_applications.html';
+            return;
+        }
+        const target = document.getElementById('mainContent');
+        try {
+            const records = await VisaLensAPI.listApplications();
+            if (!records.length) {
+                target.innerHTML = `
+                    <div class="bg-white border border-outline-variant rounded p-xl text-center max-w-xl mx-auto mt-lg">
+                        <h2 class="font-headline-md text-headline-md mb-md">No applications yet</h2>
+                        <p class="text-on-surface-variant mb-lg">Start your first visa risk assessment to see it listed here.</p>
+                        <button class="bg-primary text-on-primary px-lg py-md rounded font-bold" onclick="window.location.href='form.html'">Start Assessment</button>
+                    </div>`;
+                return;
+            }
+            const rows = records.map(r => {
+                const a = r.data.analysis || {};
+                return `
+                <tr class="border-b border-outline-variant/50 cursor-pointer hover:bg-surface-container-low transition-colors" onclick="window.location.href='analysis_result.html?id=${r.id}'">
+                    <td class="py-md font-bold">${r.full_name || 'Unnamed'}</td>
+                    <td class="py-md">${r.destination_country || '-'} - ${r.visa_type || '-'}</td>
+                    <td class="py-md">${r.risk_score != null ? '<span class="font-bold">' + r.risk_score + '/100</span>' : '<span class="text-on-surface-variant">Draft</span>'}</td>
+                    <td class="py-md">${statusPill(a.status_label)}</td>
+                    <td class="py-md flex gap-md">
+                        <span class="text-primary font-bold hover:underline">View</span>
+                        <span class="text-error font-bold hover:underline" onclick="deleteApp(${r.id}, event)">Delete</span>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            target.innerHTML = `
+                <div class="bg-white border border-outline-variant rounded overflow-hidden">
+                    <div class="p-lg border-b border-outline-variant flex justify-between items-center">
+                        <h2 class="font-headline-md text-headline-md">Your Applications</h2>
+                        <button class="bg-primary text-on-primary px-lg py-sm rounded font-bold text-body-sm" onclick="window.location.href='form.html'">+ New Assessment</button>
+                    </div>
+                    <div class="p-lg overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-outline-variant text-xs text-outline uppercase">
+                                    <th class="pb-md font-label-caps">Applicant</th>
+                                    <th class="pb-md font-label-caps">Target</th>
+                                    <th class="pb-md font-label-caps">Risk Score</th>
+                                    <th class="pb-md font-label-caps">Status</th>
+                                    <th class="pb-md font-label-caps">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm">${rows}</tbody>
+                        </table>
+                    </div>
+                </div>`;
+        } catch (err) {
+            target.innerHTML = `<div class="p-lg bg-error-container text-on-error-container rounded">Could not load applications: ${err.message}</div>`;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadApplications);
+</script>
+<script src="assets/js/layout.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => VisaLensLayout.mount('saved'));</script>
+</body></html>
